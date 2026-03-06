@@ -1,0 +1,18 @@
+{
+  "name": "Sample Person",
+  "birth": {
+    "date": "1990-01-01",
+    "time": "12:00:00",
+    "timezone": 5.5,
+    "location": {
+      "name": "Chennai, IN",
+      "lat": 13.0827,
+      "lon": 80.2707
+    }
+  },
+  "settings": {
+    "ayanamsa_mode": "LAHIRI",
+    "use_true_nodes": true,
+    "include_western_planets": false
+  }
+}

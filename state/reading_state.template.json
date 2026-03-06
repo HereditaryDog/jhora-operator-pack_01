@@ -1,0 +1,16 @@
+{
+  "reading_id": "",
+  "created_at": "",
+  "input_hash": "",
+  "volume": {
+    "current": 1,
+    "section": "",
+    "cursor": "",
+    "completed": []
+  },
+  "notes": {
+    "user_questions": [],
+    "assumptions": [],
+    "warnings": []
+  }
+}
