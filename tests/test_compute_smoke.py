@@ -55,3 +55,4 @@ def test_compute_smoke_pipeline_receipt(tmp_path: Path) -> None:
     assert chart["facts"]["shadbala_summary"]["available"] is True
     assert "## Canonical Divisional Chart Inventory" in payload_text
     assert "## Shadbala Summary" in payload_text
+    assert "No strong named Yoga is available in the current compute facts." in payload_text

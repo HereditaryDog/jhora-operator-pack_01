@@ -154,7 +154,8 @@ def build_reader_payload(*, chart_txt_path: str, mode: str, raw: dict[str, Any],
     lines.append("2) You must include a section headed exactly `## Shadbala / Planetary Strength`.")
     lines.append("3) The Divisional Charts section must name at least 8 available canonical charts and give one sentence of interpretation for each.")
     lines.append("4) The Shadbala section must explicitly say `Shadbala`, identify strongest and weakest planets, and explain how strength changes interpretation weight.")
-    lines.append("5) If either section is missing, the output is invalid. If some charts are unavailable, write `available charts include ...` and keep going.")
+    lines.append("5) You must explicitly mention `Yoga`. If no strong named yoga is available from the current compute facts, write exactly `No strong named Yoga is available in the current compute facts.`")
+    lines.append("6) If either required section is missing, the output is invalid. If some charts are unavailable, write `available charts include ...` and keep going.")
     lines.append("")
     if facts.get("divisional_chart_inventory"):
         lines.extend(render_divisional_inventory_lines(facts["divisional_chart_inventory"]))

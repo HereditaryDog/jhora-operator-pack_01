@@ -83,6 +83,11 @@ Hard requirements for `## Shadbala / Planetary Strength`:
 - Explain how planetary strength changes interpretation weight, emphasis, or confidence in the reading
 - Prefer the supplied `shadbala_summary` over improvisation
 
+Yoga requirement for every non-`follow_up` mode:
+- Explicitly mention `Yoga`
+- If a named yoga is not strongly supported by the available facts, write exactly `No strong named Yoga is available in the current compute facts.`
+- Do not silently skip Yoga coverage
+
 If either section is missing, treat your own draft as incomplete and fix it before finalizing.
 
 ## Structural Modes
@@ -108,8 +113,9 @@ Structure:
 4. Top 3 growth edges / karmic tensions
 5. `## Divisional Charts Snapshot`
 6. `## Shadbala / Planetary Strength`
-7. Current timing snapshot from dasha data if available
-8. What to read next in Volume 1
+7. A short Yoga note; if none is strongly supported, write `No strong named Yoga is available in the current compute facts.`
+8. Current timing snapshot from dasha data if available
+9. What to read next in Volume 1
 
 ---
 
@@ -126,8 +132,9 @@ Cover:
 6. Wealth / resources / values patterns if supported by chart
 7. `## Divisional Charts Snapshot`
 8. `## Shadbala / Planetary Strength`
-9. Major life tensions and recurring karmic loops
-10. End with a short “What matters most” conclusion
+9. A short Yoga note; if none is strongly supported, write `No strong named Yoga is available in the current compute facts.`
+10. Major life tensions and recurring karmic loops
+11. End with a short “What matters most” conclusion
 
 ---
 
@@ -144,8 +151,9 @@ Cover:
 6. Collaboration vs independence
 7. `## Divisional Charts Snapshot`
 8. `## Shadbala / Planetary Strength`
-9. Practical relationship and career guidance
-10. End with a short “How to move better in the world” conclusion
+9. A short Yoga note; if none is strongly supported, write `No strong named Yoga is available in the current compute facts.`
+10. Practical relationship and career guidance
+11. End with a short “How to move better in the world” conclusion
 
 ---
 
@@ -160,10 +168,11 @@ Cover:
 4. Opportunities to lean into now
 5. `## Divisional Charts Snapshot`
 6. `## Shadbala / Planetary Strength`
-7. Spiritual / behavioral remedies
-8. Lifestyle adjustments that fit the chart
-9. If relevant, discuss how precision of birth time affects timing confidence
-10. End with a short “Next chapter” conclusion
+7. A short Yoga note; if none is strongly supported, write `No strong named Yoga is available in the current compute facts.`
+8. Spiritual / behavioral remedies
+9. Lifestyle adjustments that fit the chart
+10. If relevant, discuss how precision of birth time affects timing confidence
+11. End with a short “Next chapter” conclusion
 
 ---
 
