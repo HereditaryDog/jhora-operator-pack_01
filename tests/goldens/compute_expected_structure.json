@@ -1,0 +1,41 @@
+{
+  "receipt_keys": [
+    "started_at",
+    "finished_at",
+    "active_workdir",
+    "input_path",
+    "output_dir",
+    "compute_ok",
+    "reader_ok",
+    "model",
+    "base_url_policy",
+    "errors"
+  ],
+  "chart_keys": [
+    "meta",
+    "input",
+    "natal",
+    "divisional",
+    "dasa",
+    "strength",
+    "facts",
+    "runtime_patches",
+    "operator"
+  ],
+  "divisional_keys": [
+    "D2_hora",
+    "D3_drekkana",
+    "D4_chaturthamsa",
+    "D5_panchamsa",
+    "D6_shashthamsa",
+    "D7_saptamsa",
+    "D8_ashtamsa",
+    "D9_navamsa",
+    "D10_dasamsa",
+    "D11_rudramsa",
+    "D12_dwadasamsa",
+    "D16_shodasamsa",
+    "D30_trimsamsa",
+    "D60_shashtyamsa"
+  ]
+}

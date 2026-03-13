@@ -1,0 +1,16 @@
+{
+  "id": "chatcmpl-mock-reader",
+  "object": "chat.completion",
+  "created": 1773302400,
+  "model": "mock-reader-model",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "## Opening Thesis\nThis is a mocked reader smoke output.\n\n## Core Pattern\nThe chart facts were accepted by the reader runner.\n\n## What to read next\nProceed to Volume 1 when you want the longer delivery."
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}

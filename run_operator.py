@@ -10,6 +10,7 @@ from typing import Any
 
 from engine.compute import compute_all
 from engine.compute_chart import render_prompt_text
+from engine.facts_contract import render_divisional_inventory_lines, render_shadbala_summary_lines
 from engine.pyjhora_runtime import apply_pyjhora_compat_patches, ensure_outdir, load_input
 
 DEFAULT_SETTINGS: dict[str, Any] = {
@@ -119,9 +120,11 @@ def build_state(template_path: str, *, input_path: str, outdir: str, mode: str, 
 
 
 
-def build_reader_payload(*, chart_txt_path: str, mode: str, raw: dict[str, Any]) -> str:
+def build_reader_payload(*, chart_txt_path: str, mode: str, raw: dict[str, Any], bundle: dict[str, Any]) -> str:
     operator = raw.get("operator") or {}
     meta = raw.get("meta") or {}
+    facts = bundle.get("facts") or {}
+    outdir = os.path.dirname(chart_txt_path)
     lines: list[str] = []
     lines.append("# Reader Payload (Ready to Send)")
     lines.append("")
@@ -139,10 +142,24 @@ def build_reader_payload(*, chart_txt_path: str, mode: str, raw: dict[str, Any])
         lines.append("")
 
     lines.append("## Instructions")
-    lines.append("1) Paste this entire payload into the reader model.")
-    lines.append("2) Apply prompts/reader_prompt.md as system/developer guidance.")
-    lines.append("3) Ground every claim in CHART_FACTS; no fabrication.")
+    lines.append(
+        "1) Preferred path: run `python reader_runner.py --payload "
+        f"{os.path.join(outdir, 'reader_payload.md')} --prompt prompts/reader_prompt.md --mode {mode} --out {os.path.join(outdir, 'reading')}`."
+    )
+    lines.append("2) Ground every claim in CHART_FACTS; no fabrication.")
+    lines.append("3) Treat this file as pipeline input, not a manual copy-paste handoff.")
     lines.append("")
+    lines.append("## Required Report Contract")
+    lines.append("1) You must include a section headed exactly `## Divisional Charts Snapshot`.")
+    lines.append("2) You must include a section headed exactly `## Shadbala / Planetary Strength`.")
+    lines.append("3) The Divisional Charts section must name at least 8 available canonical charts and give one sentence of interpretation for each.")
+    lines.append("4) The Shadbala section must explicitly say `Shadbala`, identify strongest and weakest planets, and explain how strength changes interpretation weight.")
+    lines.append("5) If either section is missing, the output is invalid. If some charts are unavailable, write `available charts include ...` and keep going.")
+    lines.append("")
+    if facts.get("divisional_chart_inventory"):
+        lines.extend(render_divisional_inventory_lines(facts["divisional_chart_inventory"]))
+    if facts.get("shadbala_summary"):
+        lines.extend(render_shadbala_summary_lines(facts["shadbala_summary"]))
     lines.append("## CHART_FACTS")
     with open(chart_txt_path, "r", encoding="utf-8") as f:
         lines.append(f.read().strip())
@@ -194,7 +211,7 @@ def main() -> None:
         with open(chart_txt_path, "w", encoding="utf-8") as f:
             f.write(render_prompt_text(bundle))
         with open(reader_payload_path, "w", encoding="utf-8") as f:
-            f.write(build_reader_payload(chart_txt_path=chart_txt_path, mode=args.mode, raw=raw))
+            f.write(build_reader_payload(chart_txt_path=chart_txt_path, mode=args.mode, raw=raw, bundle=bundle))
 
         template_path = os.path.join(os.path.dirname(__file__), "state", "reading_state.template.json")
         state_path = args.state or os.path.join(args.out, "reading_state.json")

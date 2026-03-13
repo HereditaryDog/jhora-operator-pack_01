@@ -7,6 +7,7 @@ from typing import Any
 
 from .pyjhora_runtime import apply_pyjhora_compat_patches, ensure_outdir, load_input
 from .compute import compute_all
+from .facts_contract import render_divisional_inventory_lines, render_shadbala_summary_lines
 
 
 def main() -> None:
@@ -40,6 +41,7 @@ def main() -> None:
 def render_prompt_text(bundle: dict[str, Any]) -> str:
     inp = bundle["input"]
     meta = bundle["meta"]
+    facts = bundle.get("facts") or {}
 
     lines: list[str] = []
     lines.append("# PyJHora Computation Output (Prompt Feed)")
@@ -70,6 +72,9 @@ def render_prompt_text(bundle: dict[str, Any]) -> str:
         lines.append(json.dumps(val, ensure_ascii=False))
         lines.append("")
 
+    if facts.get("divisional_chart_inventory"):
+        lines.extend(render_divisional_inventory_lines(facts["divisional_chart_inventory"]))
+
     lines.append("## Vimshottari Dasa (raw)")
     lines.append(json.dumps(bundle["dasa"]["vimsottari"], ensure_ascii=False))
     lines.append("")
@@ -77,6 +82,12 @@ def render_prompt_text(bundle: dict[str, Any]) -> str:
     lines.append("## Shadbala (raw / best-effort)")
     lines.append(json.dumps(bundle["strength"]["shadbala"], ensure_ascii=False))
     lines.append("")
+    if bundle["strength"].get("ishtaphala") is not None:
+        lines.append("## Ishtaphala (raw / best-effort)")
+        lines.append(json.dumps(bundle["strength"]["ishtaphala"], ensure_ascii=False))
+        lines.append("")
+    if facts.get("shadbala_summary"):
+        lines.extend(render_shadbala_summary_lines(facts["shadbala_summary"]))
 
     lines.append("---")
     lines.append("Instruction to reader model: Use this factual dataset as ground truth. Generate long-form multi-part analysis per the internal prompt. Do NOT invent planet positions.")

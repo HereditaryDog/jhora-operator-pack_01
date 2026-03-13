@@ -1,0 +1,3 @@
+# Legacy GUI-only extras. These are not required for the main compute + reader pipeline.
+PyQt6==6.10.2
+pyqtgraph==0.14.0

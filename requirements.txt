@@ -8,6 +8,4 @@ geopy==2.4.1
 geocoder==1.38.1
 python-dateutil==2.9.0.post0
 img2pdf==0.6.3
-# UI deps (optional, but PyJHora imports some UI paths in examples)
-PyQt6==6.10.2
-pyqtgraph==0.14.0
+pytest==9.0.2

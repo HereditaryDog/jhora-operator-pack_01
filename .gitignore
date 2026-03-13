@@ -4,3 +4,4 @@ out/
 *.pyc
 *.tgz
 .DS_Store
+.env.local

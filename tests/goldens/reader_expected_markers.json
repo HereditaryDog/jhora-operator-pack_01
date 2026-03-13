@@ -1,0 +1,8 @@
+{
+  "required_text_fragments": [
+    "Opening Thesis",
+    "mocked reader smoke output",
+    "What to read next"
+  ],
+  "expected_api_kind": "openai-chat-completions"
+}

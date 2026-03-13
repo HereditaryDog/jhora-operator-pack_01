@@ -10,6 +10,7 @@ from jhora.horoscope.dhasa.graha import vimsottari
 from jhora.panchanga import drik
 from jhora.panchanga.drik import Place
 
+from .facts_contract import build_facts_bundle
 from .pyjhora_runtime import BirthInput, parse_date_time
 
 
@@ -83,6 +84,32 @@ def compute_all(bi: BirthInput, settings: dict[str, Any]) -> dict[str, Any]:
         shadbala = strength.shad_bala(jd, place)
     except Exception as e:
         shadbala = {"error": str(e)}
+    try:
+        ishtaphala = strength._ishta_phala(jd, place)  # type: ignore[attr-defined]
+    except Exception:
+        ishtaphala = None
+
+    facts = build_facts_bundle(
+        natal_positions=rasi_positions,
+        divisional={
+            "D2_hora": hora,
+            "D3_drekkana": drekkana,
+            "D4_chaturthamsa": chaturthamsa,
+            "D5_panchamsa": panchamsa,
+            "D6_shashthamsa": shashthamsa,
+            "D7_saptamsa": saptamsa,
+            "D8_ashtamsa": ashtamsa,
+            "D9_navamsa": navamsa,
+            "D10_dasamsa": dasamsa,
+            "D11_rudramsa": rudramsa,
+            "D12_dwadasamsa": dwadasamsa,
+            "D16_shodasamsa": shodasamsa,
+            "D30_trimsamsa": trimsamsa,
+            "D60_shashtyamsa": shashtyamsa,
+        },
+        shadbala=shadbala,
+        ishtaphala=ishtaphala,
+    )
 
     return {
         "meta": {
@@ -127,5 +154,7 @@ def compute_all(bi: BirthInput, settings: dict[str, Any]) -> dict[str, Any]:
         },
         "strength": {
             "shadbala": shadbala,
+            "ishtaphala": ishtaphala,
         },
+        "facts": facts,
     }

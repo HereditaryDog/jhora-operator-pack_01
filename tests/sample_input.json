@@ -10,6 +10,17 @@
       "lon": 80.2707
     }
   },
+  "meta": {
+    "time_confidence": "exact",
+    "approximate_time_confirmed": true,
+    "source": "user_provided"
+  },
+  "operator": {
+    "focus": "full-life",
+    "user_question": "What are the main life patterns in this chart?",
+    "user_questions": [],
+    "assumptions": []
+  },
   "settings": {
     "ayanamsa_mode": "LAHIRI",
     "use_true_nodes": true,

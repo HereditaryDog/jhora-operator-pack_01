@@ -2,15 +2,17 @@
   "reading_id": "",
   "created_at": "",
   "input_hash": "",
-  "volume": {
-    "current": 1,
-    "section": "",
-    "cursor": "",
-    "completed": []
-  },
+  "status": "pending",
+  "time_confidence": "exact",
+  "current_mode": "summary",
+  "completed_modes": [],
   "notes": {
     "user_questions": [],
     "assumptions": [],
     "warnings": []
+  },
+  "artifacts": {
+    "chart_json": "",
+    "chart_txt": ""
   }
 }

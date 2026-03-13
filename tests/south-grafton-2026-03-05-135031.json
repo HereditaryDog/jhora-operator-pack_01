@@ -1,0 +1,19 @@
+{
+  "name": "South Grafton Test (JHora ground truth)",
+  "birth": {
+    "date": "2026-03-05",
+    "time": "13:50:31",
+    "timezone": -5.0,
+    "location": {
+      "name": "South Grafton, Massachusetts, USA",
+      "lat": 42.2027777778,
+      "lon": -71.6861111111,
+      "alt_m": 425.0
+    }
+  },
+  "settings": {
+    "ayanamsa_mode": "TRUE_PUSHYA",
+    "use_true_nodes": true,
+    "include_western_planets": false
+  }
+}

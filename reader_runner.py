@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from dataclasses import dataclass
@@ -13,6 +14,35 @@ from urllib import error, request
 
 
 DEFAULT_MODES = ["summary", "volume_1", "volume_2", "volume_3", "follow_up"]
+BASE_URL_POLICY = (
+    "normalize base URL, collapse duplicated scheme prefixes, then probe /v1/responses, /v1/chat/completions, /chat/completions, "
+    "/v1/messages, /messages, and finally curl /v1/chat/completions"
+)
+DEFAULT_MODEL_FALLBACKS = ["gpt-5", "gpt-5.1"]
+DEFAULT_GEMINI_FALLBACKS = ["gemini-2.5-flash", "gemini-2.0-flash"]
+DEFAULT_TOKEN_JSON_PATHS = [
+    "access_token",
+    "token",
+    "tokens.access_token",
+    "tokens.operator.access_token",
+    "tokens.operator.token",
+]
+
+
+def env_or(names: list[str]) -> str:
+    for name in names:
+        value = os.getenv(name, "").strip()
+        if value:
+            return value
+    return ""
+
+
+def env_list(names: list[str]) -> list[str]:
+    for name in names:
+        value = os.getenv(name, "").strip()
+        if value:
+            return [item.strip() for item in value.split(",") if item.strip()]
+    return []
 
 
 @dataclass
@@ -36,8 +66,20 @@ def write_text(path: str, content: str) -> None:
     out.write_text(content, encoding="utf-8")
 
 
+def read_json_file(path: str) -> dict[str, Any]:
+    payload = json.loads(read_text(path))
+    return payload if isinstance(payload, dict) else {}
+
+
+def write_json_file(path: str, payload: dict[str, Any]) -> None:
+    write_text(path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+
+
 def normalize_base_url(base_url: str) -> str:
-    return base_url.rstrip("/")
+    normalized = base_url.strip().rstrip("/")
+    normalized = re.sub(r"^(https?://)(https?://)+", r"\1", normalized, flags=re.IGNORECASE)
+    normalized = re.sub(r"/v1$", "", normalized, flags=re.IGNORECASE)
+    return normalized
 
 
 def update_payload_mode(payload: str, mode: str) -> str:
@@ -66,7 +108,115 @@ def parse_fallback_models(args_models: list[str], env_value: str | None) -> list
         for m in [x.strip() for x in env_value.split(",") if x.strip()]:
             if m not in out:
                 out.append(m)
+    primary = out[0] if out else ""
+    if primary.startswith("gpt-5"):
+        for m in DEFAULT_MODEL_FALLBACKS:
+            if m not in out:
+                out.append(m)
+    if primary.startswith("gemini-"):
+        for m in DEFAULT_GEMINI_FALLBACKS:
+            if m not in out:
+                out.append(m)
     return out
+
+
+def walk_json_path(payload: Any, path_expr: str) -> str:
+    current = payload
+    for part in path_expr.split("."):
+        if not isinstance(current, dict) or part not in current:
+            return ""
+        current = current[part]
+    if isinstance(current, str):
+        return current.strip()
+    return ""
+
+
+def parse_token_payload(raw: str, json_paths: list[str]) -> str:
+    text = raw.strip()
+    if not text:
+        return ""
+
+    if text.startswith("{") or text.startswith("["):
+        try:
+            payload = json.loads(text)
+        except json.JSONDecodeError:
+            return text
+        for path_expr in json_paths:
+            token = walk_json_path(payload, path_expr)
+            if token:
+                return token
+        return ""
+
+    return text
+
+
+def resolve_bearer_token(
+    *,
+    inline_token: str,
+    token_file: str,
+    token_command: str,
+    token_json_paths: list[str],
+) -> str:
+    if inline_token.strip():
+        return inline_token.strip()
+
+    if token_file.strip():
+        raw = Path(token_file).expanduser().read_text(encoding="utf-8")
+        token = parse_token_payload(raw, token_json_paths)
+        if token:
+            return token
+
+    if token_command.strip():
+        proc = subprocess.run(  # noqa: S603
+            token_command,
+            shell=True,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(f"token_command_failed: {proc.stderr.strip()[:400]}")
+        token = parse_token_payload(proc.stdout, token_json_paths)
+        if token:
+            return token
+
+    return ""
+
+
+def update_state_file(
+    state_path: str,
+    *,
+    status: str,
+    current_mode: str,
+    completed_modes: list[str],
+    output_file: Path | None = None,
+    meta_file: Path | None = None,
+    warning: str | None = None,
+) -> None:
+    if not state_path:
+        return
+
+    path = Path(state_path)
+    if not path.exists():
+        return
+
+    state = read_json_file(str(path))
+    state["status"] = status
+    state["current_mode"] = current_mode
+    state["completed_modes"] = completed_modes
+
+    notes = state.setdefault("notes", {})
+    warnings = notes.setdefault("warnings", [])
+    if warning and warning not in warnings:
+        warnings.append(warning)
+
+    artifacts = state.setdefault("artifacts", {})
+    if output_file is not None:
+        artifacts[f"reading_{current_mode}"] = str(output_file)
+    if meta_file is not None:
+        artifacts[f"reading_{current_mode}_meta"] = str(meta_file)
+
+    write_json_file(str(path), state)
 
 
 def candidate_calls(base_url: str, model: str, system_prompt: str, user_content: str, max_tokens: int, temperature: float) -> list[dict[str, Any]]:
@@ -79,8 +229,8 @@ def candidate_calls(base_url: str, model: str, system_prompt: str, user_content:
             "body": {
                 "model": model,
                 "input": [
-                    {"role": "system", "content": [{"type": "text", "text": system_prompt}]},
-                    {"role": "user", "content": [{"type": "text", "text": user_content}]},
+                    {"role": "system", "content": [{"type": "input_text", "text": system_prompt}]},
+                    {"role": "user", "content": [{"type": "input_text", "text": user_content}]},
                 ],
                 "max_output_tokens": max_tokens,
                 "temperature": temperature,
@@ -189,20 +339,60 @@ def post_json(url: str, headers: dict[str, str], body: dict[str, Any], timeout: 
         raw = resp.read().decode("utf-8", errors="replace")
         if not raw.strip():
             return resp.status, {}
-        return resp.status, json.loads(raw)
+        return resp.status, parse_json_loose(raw)
+
+
+def safe_http_error_body(exc: error.HTTPError) -> str:
+    if not hasattr(exc, "read"):
+        return ""
+    try:
+        return exc.read().decode("utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def parse_json_loose(raw: str) -> dict[str, Any]:
+    text = raw.strip()
+    if not text:
+        return {}
+
+    try:
+        payload = json.loads(text)
+        return payload if isinstance(payload, dict) else {"value": payload}
+    except json.JSONDecodeError:
+        decoder = json.JSONDecoder()
+        idx = 0
+        parsed: list[Any] = []
+
+        while idx < len(text):
+            while idx < len(text) and text[idx].isspace():
+                idx += 1
+            if idx >= len(text):
+                break
+            obj, idx = decoder.raw_decode(text, idx)
+            parsed.append(obj)
+
+        for obj in reversed(parsed):
+            if isinstance(obj, dict) and any(key in obj for key in ("choices", "output", "content")):
+                return obj
+        for obj in reversed(parsed):
+            if isinstance(obj, dict):
+                return obj
+        raise
 
 
 def run_attempt(
     call: dict[str, Any],
-    api_key: str,
+    auth_secret: str,
+    use_x_api_key: bool,
     timeout: int,
     retries: int,
     backoff: float,
 ) -> AttemptResult:
     headers = dict(call["headers"])
-    # Set both auth styles for compatibility across proxy gateways.
-    headers["Authorization"] = f"Bearer {api_key}"
-    headers["x-api-key"] = api_key
+    headers["Authorization"] = f"Bearer {auth_secret}"
+    if use_x_api_key:
+        headers["x-api-key"] = auth_secret
 
     last_err = "unknown error"
     last_status: int | None = None
@@ -224,7 +414,7 @@ def run_attempt(
             last_err = f"empty_text_response: {json.dumps(payload)[:500]}"
         except error.HTTPError as e:
             last_status = e.code
-            body = e.read().decode("utf-8", errors="replace") if hasattr(e, "read") else ""
+            body = safe_http_error_body(e)
             # Endpoint mismatch usually 404/405/415/422. Keep probing.
             if e.code in {404, 405, 415, 422}:
                 return AttemptResult(
@@ -260,13 +450,81 @@ def run_attempt(
     )
 
 
+def _curl_chat_fallback(
+    base_url: str,
+    auth_secret: str,
+    *,
+    use_x_api_key: bool,
+    model: str,
+    messages: list[dict[str, Any]],
+    temperature: float,
+    timeout: int = 60,
+) -> tuple[str, dict[str, Any]]:
+    url = normalize_base_url(base_url) + "/v1/chat/completions"
+    body = json.dumps(
+        {
+            "model": model,
+            "messages": messages,
+            "temperature": temperature,
+        },
+        ensure_ascii=False,
+    )
+
+    cmd = [
+        "curl",
+        "--http1.1",
+        "-sS",
+        url,
+        "-H",
+        f"Authorization: Bearer {auth_secret}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Connection: close",
+        "-A",
+        "curl/8.7.1",
+        "--max-time",
+        str(timeout),
+        "--retry",
+        "2",
+        "--retry-delay",
+        "1",
+        "--retry-all-errors",
+        "--data-binary",
+        "@-",
+    ]
+    if use_x_api_key:
+        cmd.extend(["-H", f"x-api-key: {auth_secret}"])
+
+    proc = subprocess.run(cmd, input=body, text=True, capture_output=True)
+    if proc.returncode != 0:
+        raise RuntimeError(f"curl_exit_{proc.returncode}: {proc.stderr.strip()[:400]}")
+
+    payload = parse_json_loose(proc.stdout)
+    choices = payload.get("choices") or []
+    if not choices:
+        raise RuntimeError(f"curl_empty_choices: {json.dumps(payload)[:500]}")
+    msg = (choices[0] or {}).get("message") or {}
+    content = msg.get("content")
+    if not isinstance(content, str) or not content.strip():
+        raise RuntimeError(f"curl_empty_content: {json.dumps(payload)[:500]}")
+
+    meta = {
+        "api_kind": "curl-chat-fallback",
+        "endpoint": url,
+        "http_status": 200,
+    }
+    return content.strip(), meta
+
+
 def run_mode(
     *,
     mode: str,
     payload_text: str,
     prompt_text: str,
     base_url: str,
-    api_key: str,
+    auth_secret: str,
+    use_x_api_key: bool,
     models: list[str],
     max_tokens: int,
     temperature: float,
@@ -279,10 +537,14 @@ def run_mode(
     user_content = build_user_content(prompt_text, user_payload, mode)
 
     errors: list[dict[str, Any]] = []
+    fallback_messages = [
+        {"role": "system", "content": prompt_text},
+        {"role": "user", "content": user_content},
+    ]
 
     for model in models:
         for call in candidate_calls(base_url, model, prompt_text, user_content, max_tokens, temperature):
-            result = run_attempt(call, api_key, timeout, retries, backoff)
+            result = run_attempt(call, auth_secret, use_x_api_key, timeout, retries, backoff)
             if verbose:
                 status_part = f" status={result.status}" if result.status is not None else ""
                 print(f"[attempt] model={model} api={call['name']}{status_part} ok={result.ok}", file=sys.stderr)
@@ -305,6 +567,35 @@ def run_mode(
                     "error": result.error,
                 }
             )
+        try:
+            text, fb_meta = _curl_chat_fallback(
+                base_url=base_url,
+                auth_secret=auth_secret,
+                use_x_api_key=use_x_api_key,
+                model=model,
+                messages=fallback_messages,
+                temperature=temperature,
+                timeout=timeout,
+            )
+            meta = {
+                "mode": mode,
+                "model": model,
+                "endpoint": fb_meta["endpoint"],
+                "api_kind": fb_meta["api_kind"],
+                "status": fb_meta["http_status"],
+                "generated_at": int(time.time()),
+            }
+            return text, meta
+        except Exception as e:  # noqa: BLE001
+            errors.append(
+                {
+                    "model": model,
+                    "endpoint": normalize_base_url(base_url) + "/v1/chat/completions",
+                    "api_kind": "curl-chat-fallback",
+                    "status": None,
+                    "error": str(e),
+                }
+            )
 
     raise RuntimeError(json.dumps({"message": "all attempts failed", "attempts": errors}, ensure_ascii=False))
 
@@ -315,9 +606,14 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--prompt", default="prompts/reader_prompt.md", help="Path to reader_prompt.md")
     p.add_argument("--mode", default="summary", choices=DEFAULT_MODES + ["all"], help="Reading mode")
     p.add_argument("--out", default="out/e2e-smoke", help="Output directory")
-    p.add_argument("--base-url", default=os.getenv("READER_BASE_URL", ""), help="LLM base URL")
-    p.add_argument("--api-key", default=os.getenv("READER_API_KEY", ""), help="LLM API key")
-    p.add_argument("--model", default=os.getenv("READER_MODEL", ""), help="Primary model")
+    p.add_argument("--state", default="", help="Optional reading_state.json path to update while reader modes run")
+    p.add_argument("--base-url", default=env_or(["READER_BASE_URL", "OPENAI_BASE_URL"]), help="LLM base URL")
+    p.add_argument("--api-key", default=env_or(["READER_API_KEY", "OPENAI_API_KEY"]), help="LLM API key")
+    p.add_argument("--bearer-token", default=env_or(["READER_BEARER_TOKEN", "OPENAI_BEARER_TOKEN"]), help="Explicit OAuth bearer token")
+    p.add_argument("--token-file", default=env_or(["READER_TOKEN_FILE", "OPENAI_TOKEN_FILE"]), help="Path to file that contains a bearer token or token JSON")
+    p.add_argument("--token-command", default=env_or(["READER_TOKEN_COMMAND", "OPENAI_TOKEN_COMMAND"]), help="Shell command that prints a bearer token or token JSON")
+    p.add_argument("--token-json-path", action="append", default=[], help="JSON path to extract a token from token-file/token-command output (repeatable)")
+    p.add_argument("--model", default=env_or(["READER_MODEL", "OPENAI_MODEL"]), help="Primary model")
     p.add_argument("--fallback-model", action="append", default=[], help="Fallback model (repeatable)")
     p.add_argument("--max-tokens", type=int, default=int(os.getenv("READER_MAX_TOKENS", "2800")))
     p.add_argument("--temperature", type=float, default=float(os.getenv("READER_TEMPERATURE", "0.6")))
@@ -335,11 +631,23 @@ def main() -> None:
     if not args.base_url:
         print("ERROR: missing --base-url or READER_BASE_URL", file=sys.stderr)
         sys.exit(2)
-    if not args.api_key and not args.dry_run:
-        print("ERROR: missing --api-key or READER_API_KEY", file=sys.stderr)
-        sys.exit(2)
     if not args.model:
         print("ERROR: missing --model or READER_MODEL", file=sys.stderr)
+        sys.exit(2)
+
+    token_json_paths = args.token_json_path or env_list(["READER_TOKEN_JSON_PATH", "OPENAI_TOKEN_JSON_PATH"])
+    merged_json_paths = token_json_paths + [p for p in DEFAULT_TOKEN_JSON_PATHS if p not in token_json_paths]
+    bearer_token = resolve_bearer_token(
+        inline_token=args.bearer_token,
+        token_file=args.token_file,
+        token_command=args.token_command,
+        token_json_paths=merged_json_paths,
+    )
+    auth_secret = bearer_token or args.api_key
+    use_x_api_key = not bool(bearer_token)
+
+    if not auth_secret and not args.dry_run:
+        print("ERROR: missing API auth. Provide --api-key, --bearer-token, --token-file, or --token-command.", file=sys.stderr)
         sys.exit(2)
 
     payload_text = read_text(args.payload)
@@ -352,9 +660,12 @@ def main() -> None:
         "payload": str(Path(args.payload)),
         "prompt": str(Path(args.prompt)),
         "out": str(Path(args.out)),
+        "state": str(Path(args.state)) if args.state else "",
         "modes": modes,
         "models": models,
         "base_url": normalize_base_url(args.base_url),
+        "base_url_policy": BASE_URL_POLICY,
+        "auth_mode": "bearer_token" if bearer_token else "api_key",
     }
 
     if args.dry_run:
@@ -370,35 +681,65 @@ def main() -> None:
         "outputs": {},
     }
 
-    for mode in modes:
-        text, meta = run_mode(
-            mode=mode,
-            payload_text=payload_text,
-            prompt_text=prompt_text,
-            base_url=args.base_url,
-            api_key=args.api_key,
-            models=models,
-            max_tokens=args.max_tokens,
-            temperature=args.temperature,
-            timeout=args.timeout,
-            retries=args.retries,
-            backoff=args.backoff,
-            verbose=args.verbose,
+    completed_modes: list[str] = []
+
+    try:
+        for mode in modes:
+            update_state_file(
+                args.state,
+                status="reading",
+                current_mode=mode,
+                completed_modes=completed_modes,
+            )
+
+            text, meta = run_mode(
+                mode=mode,
+                payload_text=payload_text,
+                prompt_text=prompt_text,
+                base_url=args.base_url,
+                auth_secret=auth_secret,
+                use_x_api_key=use_x_api_key,
+                models=models,
+                max_tokens=args.max_tokens,
+                temperature=args.temperature,
+                timeout=args.timeout,
+                retries=args.retries,
+                backoff=args.backoff,
+                verbose=args.verbose,
+            )
+            output_file = outdir / f"reading_{mode}.md"
+            meta_file = outdir / f"reading_{mode}.meta.json"
+
+            write_text(str(output_file), text.strip() + "\n")
+            write_text(str(meta_file), json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
+
+            summary["outputs"][mode] = {
+                "text": str(output_file),
+                "meta": str(meta_file),
+                "model": meta["model"],
+                "endpoint": meta["endpoint"],
+                "api_kind": meta["api_kind"],
+            }
+            completed_modes.append(mode)
+            update_state_file(
+                args.state,
+                status="completed" if len(completed_modes) == len(modes) else "reading",
+                current_mode=mode,
+                completed_modes=completed_modes,
+                output_file=output_file,
+                meta_file=meta_file,
+            )
+    except Exception as exc:  # noqa: BLE001
+        update_state_file(
+            args.state,
+            status="error",
+            current_mode=mode if "mode" in locals() else "summary",
+            completed_modes=completed_modes,
+            warning=str(exc),
         )
-        output_file = outdir / f"reading_{mode}.md"
-        meta_file = outdir / f"reading_{mode}.meta.json"
+        raise
 
-        write_text(str(output_file), text.strip() + "\n")
-        write_text(str(meta_file), json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
-
-        summary["outputs"][mode] = {
-            "text": str(output_file),
-            "meta": str(meta_file),
-            "model": meta["model"],
-            "endpoint": meta["endpoint"],
-            "api_kind": meta["api_kind"],
-        }
-
+    summary["base_url_policy"] = BASE_URL_POLICY
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
