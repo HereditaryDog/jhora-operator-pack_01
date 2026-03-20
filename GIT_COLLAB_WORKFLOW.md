@@ -2,6 +2,15 @@
 
 This project should be maintained as code in a private Git repository, not as `.tgz` bundles.
 
+## Versioning rule
+
+From now on:
+
+1. Every releasable code update must bump `VERSION`.
+2. Every releasable code update must append an entry to `CHANGELOG.md`.
+3. `main` is the only source of truth for deployment.
+4. `.tgz` is allowed only as an emergency transport artifact, not as the canonical release channel.
+
 ## What belongs in Git
 
 Keep these in the repository:
@@ -53,11 +62,14 @@ These stay outside version control and survive `git pull`.
 Use normal Git collaboration:
 
 1. Create a feature branch.
-2. Commit code changes.
-3. Open a PR.
-4. Review and merge.
-5. Pull on the target machine.
-6. Rebuild containers.
+2. Make code changes.
+3. Update `VERSION` if the change is releasable.
+4. Append a matching entry to `CHANGELOG.md`.
+5. Commit code changes.
+6. Open a PR.
+7. Review and merge.
+8. Pull on the target machine.
+9. Rebuild containers.
 
 Avoid editing production/test instances by hand unless you are immediately codifying the same change back into Git.
 

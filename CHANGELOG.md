@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to this project should be recorded here.
+
+This repository now follows a simple release rule:
+- every code update goes to Git
+- every releasable update must bump `VERSION`
+- every releasable update must add a matching changelog entry
+
+## 1.1.0 - 2026-03-20
+
+### Added
+- Web-first deployment path with `Dockerfile`, `docker-compose.yml`, and web-only deployment docs.
+- Browser-based entrypoint via `web_app.py` and `web/static/index.html`.
+- Git collaboration and server update flow via `GIT_COLLAB_WORKFLOW.md`, `scripts/server_update.sh`, and `scripts/repo_safety_check.sh`.
+- Report assembly and docx export support through `report_assembler.py` and `docx_export.py`.
+
+### Changed
+- Reader prompt updated to the current prompt v10 baseline in `prompts/reader_prompt.md`.
+- Delivery flow is now treated as Git-first; `.tgz` bundles are fallback transport only.
+- Web intake and parser alignment was tightened so location resolution and request validation fail earlier and more clearly.
+
+### Operational rule
+- From this version onward, do not treat download bundles as the source of truth.
+- The source of truth is the Git repository on `main`.
+- Future updates must include both a version bump and a changelog entry before push.

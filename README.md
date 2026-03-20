@@ -1,5 +1,7 @@
 # JHora Operator Pack
 
+Current version: `1.1.0`
+
 This repository is the hardened local pipeline for:
 1. computing chart artifacts with PyJHora
 2. generating `reader_payload.md`
@@ -68,6 +70,19 @@ docker compose up -d --build
 ```bash
 bash scripts/server_update.sh
 ```
+
+## Versioning
+
+This repository is now Git-first.
+
+- Source of truth: Git `main`
+- Current version: see `VERSION`
+- Release notes: see `CHANGELOG.md`
+
+Rule:
+- every releasable update must bump `VERSION`
+- every releasable update must append a changelog entry
+- `.tgz` bundles are transport artifacts only, not the source of truth
 
 ## Environment Variables
 
