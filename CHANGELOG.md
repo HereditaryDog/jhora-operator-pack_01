@@ -7,6 +7,17 @@ This repository now follows a simple release rule:
 - every releasable update must bump `VERSION`
 - every releasable update must add a matching changelog entry
 
+## 1.1.3 - 2026-03-20
+
+### Fixed
+- Hardened web request status storage with atomic JSON writes and a stable snapshot cache so polling does not break on partially-written files.
+- Added backend fallback snapshots for transient read failures so `/api/requests/<id>` no longer drops the connection when status files are mid-write.
+- Fixed frontend polling so temporary transport errors keep the last stable progress and show a reconnecting state instead of `ERROR + 100%`.
+- Corrected failed-progress rendering so incomplete runs no longer jump to 100% unless a final report is actually ready.
+
+### Changed
+- Refined status copy further to remove more internal language from the primary portal flow.
+
 ## 1.1.2 - 2026-03-20
 
 ### Changed

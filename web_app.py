@@ -31,6 +31,7 @@ STATIC_ROOT = PROJECT_ROOT / "web" / "static"
 DEFAULT_OUT_ROOT = PROJECT_ROOT / "out" / "web_app" / "requests"
 CITY_INDEX = load_city_index()
 VERSION_FILE = PROJECT_ROOT / "VERSION"
+STATUS_SNAPSHOT_FILE = "web_status_snapshot.json"
 
 
 def now_iso() -> str:
@@ -165,15 +166,51 @@ def parse_cookie_header(raw: str) -> SimpleCookie[str]:
 
 def write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temp_path = path.with_name(f".{path.name}.{os.getpid()}.{time.time_ns()}.tmp")
+    temp_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(temp_path, path)
 
 
 def read_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def try_read_json(path: Path) -> tuple[dict[str, Any] | None, str | None]:
+    try:
+        return read_json(path), None
+    except FileNotFoundError:
+        return None, "missing"
+    except json.JSONDecodeError:
+        return None, "invalid_json"
+    except OSError:
+        return None, "io_error"
+
+
 def request_dir_for(config: WebConfig, request_id: str) -> Path:
     return config.out_root / request_id
+
+
+def status_snapshot_path_for(config: WebConfig, request_id: str) -> Path:
+    return request_dir_for(config, request_id) / STATUS_SNAPSHOT_FILE
+
+
+def build_transport_snapshot(config: WebConfig, request_id: str, warning: str, *, detail: str | None = None) -> dict[str, Any]:
+    stable_snapshot, _ = try_read_json(status_snapshot_path_for(config, request_id))
+    snapshot: dict[str, Any]
+    if stable_snapshot and stable_snapshot.get("ok"):
+        snapshot = dict(stable_snapshot)
+    else:
+        snapshot = {
+            "ok": True,
+            "request_id": request_id,
+            "status": "unknown",
+            "updated_at": now_iso(),
+        }
+    snapshot["ok"] = True
+    snapshot["request_id"] = request_id
+    snapshot["transport_warning"] = warning
+    snapshot["transport_message"] = detail or "状态连接短暂中断，正在重试。"
+    return snapshot
 
 
 def is_process_alive(pid: int | None) -> bool:
@@ -249,15 +286,28 @@ def build_initial_job_record(request_id: str, payload: dict[str, Any], cmd: list
     }
 
 
-def build_status_snapshot(config: WebConfig, request_id: str) -> dict[str, Any]:
+def build_status_snapshot(config: WebConfig, request_id: str, *, persist: bool = True) -> dict[str, Any]:
     request_dir = request_dir_for(config, request_id)
     job_path = request_dir / "web_request.json"
     if not request_dir.exists():
         return {"ok": False, "error": "request_not_found", "request_id": request_id}
 
-    snapshot: dict[str, Any] = {"ok": True, "request_id": request_id}
-    if job_path.exists():
-        snapshot.update(read_json(job_path))
+    stable_snapshot_path = status_snapshot_path_for(config, request_id)
+    stable_snapshot, _ = try_read_json(stable_snapshot_path)
+    snapshot: dict[str, Any]
+    if stable_snapshot and stable_snapshot.get("ok"):
+        snapshot = dict(stable_snapshot)
+    else:
+        snapshot = {"ok": True, "request_id": request_id, "status": "queued"}
+    snapshot["ok"] = True
+    snapshot["request_id"] = request_id
+    transient_errors: list[str] = []
+
+    job_record, job_error = try_read_json(job_path)
+    if job_record:
+        snapshot.update(job_record)
+    elif job_error not in {None, "missing"}:
+        transient_errors.append(f"web_request:{job_error}")
 
     handoff_receipt_path = request_dir / "openclaw_handoff_receipt.json"
     reading_state_path = request_dir / "pipeline_output" / "reading_state.json"
@@ -265,8 +315,8 @@ def build_status_snapshot(config: WebConfig, request_id: str) -> dict[str, Any]:
     report_path = request_dir / "pipeline_output" / "report_user_visible.md"
     docx_path = request_dir / "pipeline_output" / "report_user_visible.docx"
 
-    if handoff_receipt_path.exists():
-        handoff = read_json(handoff_receipt_path)
+    handoff, handoff_error = try_read_json(handoff_receipt_path)
+    if handoff:
         snapshot["handoff_receipt"] = str(handoff_receipt_path)
         snapshot["quality_gate_ok"] = bool(handoff.get("quality_gate_ok"))
         snapshot["quality_gate_score"] = int(handoff.get("quality_gate_score") or 0)
@@ -281,9 +331,11 @@ def build_status_snapshot(config: WebConfig, request_id: str) -> dict[str, Any]:
             snapshot["status"] = "failed"
             if handoff.get("errors"):
                 snapshot["failure_reason"] = str((handoff.get("errors") or ["failed"])[0])
+    elif handoff_error not in {None, "missing"}:
+        transient_errors.append(f"handoff:{handoff_error}")
 
-    if reading_state_path.exists():
-        reading_state = read_json(reading_state_path)
+    reading_state, reading_state_error = try_read_json(reading_state_path)
+    if reading_state:
         snapshot["reading_state"] = {
             "status": reading_state.get("status"),
             "current_mode": reading_state.get("current_mode"),
@@ -291,6 +343,8 @@ def build_status_snapshot(config: WebConfig, request_id: str) -> dict[str, Any]:
         }
         if snapshot.get("status") not in {"completed", "failed"}:
             snapshot["status"] = "running"
+    elif reading_state_error not in {None, "missing"}:
+        transient_errors.append(f"reading_state:{reading_state_error}")
 
     if acceptance_report_path.exists():
         snapshot["acceptance_report_path"] = str(acceptance_report_path)
@@ -325,7 +379,27 @@ def build_status_snapshot(config: WebConfig, request_id: str) -> dict[str, Any]:
         download_urls["acceptance_report"] = f"/artifacts/{request_id}/pipeline_output/e2e_acceptance_report.md"
     if download_urls:
         snapshot["download_urls"] = download_urls
+    elif "download_urls" in snapshot:
+        snapshot.pop("download_urls", None)
+
+    if transient_errors:
+        snapshot["transport_warning"] = "status_snapshot_retry"
+        snapshot["transport_message"] = "状态正在刷新，已保留最近一次进度。"
+        snapshot["transport_errors"] = transient_errors
+    else:
+        snapshot.pop("transport_warning", None)
+        snapshot.pop("transport_message", None)
+        snapshot.pop("transport_errors", None)
+        if persist and snapshot.get("ok"):
+            write_json(stable_snapshot_path, snapshot)
     return snapshot
+
+
+def refresh_status_snapshot(config: WebConfig, request_id: str) -> None:
+    try:
+        build_status_snapshot(config, request_id, persist=True)
+    except Exception:
+        return
 
 
 class ConfiguredHTTPServer(ThreadingHTTPServer):
@@ -359,14 +433,17 @@ class ConfiguredHTTPServer(ThreadingHTTPServer):
             submission_path = request_dir / "web_submission.json"
             if not record_path.exists() or not submission_path.exists():
                 continue
-            record = read_json(record_path)
+            record, record_error = try_read_json(record_path)
+            payload, payload_error = try_read_json(submission_path)
+            if record_error or payload_error or not record or not payload:
+                continue
             if record.get("status") not in {"queued", "running", "unknown"}:
                 continue
-            payload = read_json(submission_path)
             record["status"] = "queued"
             record["pid"] = None
             record["updated_at"] = now_iso()
             write_json(record_path, record)
+            refresh_status_snapshot(self.config, request_dir.name)
             self.job_queue.put((request_dir.name, payload))
 
     def launch_request(self, request_id: str, payload: dict[str, Any]) -> None:
@@ -375,13 +452,16 @@ class ConfiguredHTTPServer(ThreadingHTTPServer):
         cmd = build_job_command(self.config, request_id, payload)
         write_json(request_dir / "web_submission.json", payload)
         write_json(request_dir / "web_request.json", build_initial_job_record(request_id, payload, cmd))
+        refresh_status_snapshot(self.config, request_id)
         self.job_queue.put((request_id, payload))
 
     def _run_request_job(self, request_id: str, payload: dict[str, Any]) -> None:
         request_dir = request_dir_for(self.config, request_id)
         cmd = build_job_command(self.config, request_id, payload)
         record_path = request_dir / "web_request.json"
-        record = read_json(record_path) if record_path.exists() else build_initial_job_record(request_id, payload, cmd)
+        record, record_error = try_read_json(record_path)
+        if record_error or not record:
+            record = build_initial_job_record(request_id, payload, cmd)
         proc = subprocess.Popen(  # noqa: S603
             cmd,
             cwd=str(PROJECT_ROOT),
@@ -394,10 +474,13 @@ class ConfiguredHTTPServer(ThreadingHTTPServer):
         record["pid"] = proc.pid
         record["updated_at"] = now_iso()
         write_json(record_path, record)
+        refresh_status_snapshot(self.config, request_id)
 
         stdout, stderr = proc.communicate()
         handoff_receipt_path = request_dir / "openclaw_handoff_receipt.json"
-        handoff = read_json(handoff_receipt_path) if handoff_receipt_path.exists() else {}
+        handoff, handoff_error = try_read_json(handoff_receipt_path)
+        if handoff_error or not handoff:
+            handoff = {}
         record["returncode"] = proc.returncode
         record["stdout_tail"] = (stdout or "")[-4000:]
         record["stderr_tail"] = (stderr or "")[-4000:]
@@ -413,6 +496,7 @@ class ConfiguredHTTPServer(ThreadingHTTPServer):
             record["status"] = "failed"
         record["updated_at"] = now_iso()
         write_json(record_path, record)
+        refresh_status_snapshot(self.config, request_id)
 
 
 class WebHandler(BaseHTTPRequestHandler):
@@ -470,6 +554,17 @@ class WebHandler(BaseHTTPRequestHandler):
             return None
 
     def do_GET(self) -> None:  # noqa: N802
+        try:
+            self._do_GET()
+        except BrokenPipeError:
+            return
+        except Exception:
+            try:
+                self.respond_json({"ok": False, "error": "internal_error"}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
+            except BrokenPipeError:
+                return
+
+    def _do_GET(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
         if path == "/api/health":
@@ -503,7 +598,14 @@ class WebHandler(BaseHTTPRequestHandler):
             if not self.require_auth():
                 return
             request_id = path.rsplit("/", 1)[-1]
-            snapshot = build_status_snapshot(self.app.config, request_id)
+            try:
+                snapshot = build_status_snapshot(self.app.config, request_id)
+            except Exception:
+                request_dir = request_dir_for(self.app.config, request_id)
+                if not request_dir.exists():
+                    self.respond_json({"ok": False, "error": "request_not_found", "request_id": request_id}, status=HTTPStatus.NOT_FOUND)
+                    return
+                snapshot = build_transport_snapshot(self.app.config, request_id, "status_unavailable")
             if not snapshot.get("ok"):
                 self.respond_json(snapshot, status=HTTPStatus.NOT_FOUND)
                 return
@@ -517,6 +619,17 @@ class WebHandler(BaseHTTPRequestHandler):
         self.serve_static(path)
 
     def do_POST(self) -> None:  # noqa: N802
+        try:
+            self._do_POST()
+        except BrokenPipeError:
+            return
+        except Exception:
+            try:
+                self.respond_json({"ok": False, "error": "internal_error"}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
+            except BrokenPipeError:
+                return
+
+    def _do_POST(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path == "/api/login":
             payload = self.read_json_body()
@@ -586,6 +699,7 @@ class WebHandler(BaseHTTPRequestHandler):
         mime, _ = mimetypes.guess_type(str(candidate))
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", mime or "application/octet-stream")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -619,7 +733,10 @@ class WebHandler(BaseHTTPRequestHandler):
             for request_dir in sorted(self.app.config.out_root.iterdir(), key=lambda item: item.stat().st_mtime, reverse=True):
                 if not request_dir.is_dir():
                     continue
-                snapshot = build_status_snapshot(self.app.config, request_dir.name)
+                try:
+                    snapshot = build_status_snapshot(self.app.config, request_dir.name)
+                except Exception:
+                    snapshot = build_transport_snapshot(self.app.config, request_dir.name, "status_unavailable")
                 if snapshot.get("ok"):
                     requests.append(
                         {
