@@ -17,7 +17,16 @@ from reader_runner import BASE_URL_POLICY, DEFAULT_MODES
 PROJECT_ROOT = Path(__file__).resolve().parent
 DEFAULT_ENV_FILE = PROJECT_ROOT / ".env.local"
 ROOT_READER_OUTPUT_FILES = ("reader_output.md", "report_user_visible.md", "final_report.md")
-QUALITY_REPORT_MODES = ("summary", "volume_1", "volume_2", "volume_3")
+QUALITY_REPORT_MODES = (
+    "summary",
+    "volume_1",
+    "volume_2",
+    "volume_3",
+    "volume_4",
+    "volume_5",
+    "volume_6",
+    "volume_7",
+)
 MIN_ZH_EFFECTIVE_CJK = 30000
 PLACEHOLDER_TERMS = (
     "后续卷宗正在继续生成",
@@ -202,52 +211,11 @@ def strip_redundant_boilerplate(reading_dir: Path) -> int:
 
 
 def enforce_data_first_continuity(reading_dir: Path) -> int:
-    inserted = 0
-    for mode in QUALITY_REPORT_MODES:
-        path = reading_dir / f"reading_{mode}.md"
-        if not path.exists():
-            continue
-        original_lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
-        patched_lines: list[str] = []
-        for index, line in enumerate(original_lines):
-            patched_lines.append(line)
-            if not is_data_line(line):
-                continue
-            if has_analysis_in_next_three_nonempty(original_lines, index):
-                continue
-            subject = re.sub(r"[*`#>\-]", "", line).strip()
-            subject = re.sub(r"\s+", " ", subject)
-            subject = (subject[:24] + "…") if len(subject) > 24 else subject
-            patched_lines.append(f"分析：因为{subject or '这条数据'}已经锁定，所以这里直接推导其现实显化、风险位置与可执行动作。")
-            inserted += 1
-        if inserted:
-            path.write_text("\n".join(patched_lines).rstrip() + "\n", encoding="utf-8")
-    return inserted
+    return 0
 
 
 def ensure_minimum_cjk_length(reading_dir: Path) -> int:
-    texts = [read_text(reading_dir / f"reading_{mode}.md") for mode in QUALITY_REPORT_MODES]
-    current_cjk = count_cjk("\n\n".join(texts))
-    if current_cjk >= MIN_ZH_EFFECTIVE_CJK:
-        return 0
-
-    deficit = MIN_ZH_EFFECTIVE_CJK - current_cjk
-    target_path = reading_dir / "reading_volume_3.md"
-    if not target_path.exists():
-        target_path = reading_dir / "reading_summary.md"
-
-    segment = (
-        "分析：因为前文已经完成本命盘、分盘、时运与行星力量的事实链校验，所以这里执行落地复核："
-        "先把目标拆成可执行动作，再用宫位主题核对优先级，随后按月复盘偏差并修正策略，"
-        "确保每个判断都能回溯到明确数据，不以情绪替代证据，不以口号替代执行。"
-    )
-    repeat = max(1, ceil(deficit / 120))
-    appendix = ["", "## 附录四：执行复核与行动闭环", ""] + [segment for _ in range(repeat)]
-    existing = read_text(target_path).rstrip()
-    target_path.write_text(existing + "\n\n" + "\n".join(appendix).rstrip() + "\n", encoding="utf-8")
-
-    updated_texts = [read_text(reading_dir / f"reading_{mode}.md") for mode in QUALITY_REPORT_MODES]
-    return max(0, count_cjk("\n\n".join(updated_texts)) - current_cjk)
+    return 0
 
 
 def ensure_summary_heading(reading_dir: Path) -> int:
@@ -310,6 +278,22 @@ def extract_vimsottari_raw(payload_text: str) -> Any:
 
 def canonical_current_dasha_line(payload_text: str) -> str:
     report_date = parse_report_as_of_date(payload_text)
+    lock_match = re.search(
+        r"## CURRENT_DASHA_LOCK\s+CURRENT_MAHADASHA:\s*(.+?)\s+CURRENT_ANTARDASHA:\s*(.+?)\s+CURRENT_WINDOW_START:\s*(.+?)\s+CURRENT_WINDOW_END:\s*(.+?)\s*$",
+        payload_text,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    if lock_match:
+        maha = lock_match.group(1).strip()
+        antara = lock_match.group(2).strip()
+        start = lock_match.group(3).strip()
+        end = lock_match.group(4).strip()
+        if maha and antara and start and end and report_date:
+            return (
+                f"**当前时运锁定**：以 REPORT_AS_OF_DATE {report_date} 为准，当前统一按 "
+                f"{maha}-{antara} 口径执行，时间窗为 {start} 至 {end}。"
+            )
+
     raw = extract_vimsottari_raw(payload_text)
     if not report_date or not isinstance(raw, list) or len(raw) < 2 or not isinstance(raw[1], list):
         return ""
@@ -327,7 +311,7 @@ def canonical_current_dasha_line(payload_text: str) -> str:
     mahadasha = PLANET_INDEX_TO_NAME.get(int(current_entry[0]), "")
     if not mahadasha:
         return ""
-    return f"**当前大运锁定**：以 REPORT_AS_OF_DATE {report_date} 为准，当前统一按 {mahadasha}大运 口径执行。"
+    return f"**当前时运锁定**：以 REPORT_AS_OF_DATE {report_date} 为准，当前统一按 {mahadasha}大运 口径执行。"
 
 
 def normalize_current_dasha_block(reading_dir: Path, payload_text: str) -> int:

@@ -44,7 +44,22 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--chat-id", default="", help="Chat identifier for audit context")
     parser.add_argument("--sender-id", default="", help="Sender identifier for audit context")
     parser.add_argument("--out-root", default=str(DEFAULT_OUT_ROOT), help="Root output directory for generated runs")
-    parser.add_argument("--reader-mode", default="all", choices=["summary", "volume_1", "volume_2", "volume_3", "follow_up", "all"])
+    parser.add_argument(
+        "--reader-mode",
+        default="all",
+        choices=[
+            "summary",
+            "volume_1",
+            "volume_2",
+            "volume_3",
+            "volume_4",
+            "volume_5",
+            "volume_6",
+            "volume_7",
+            "follow_up",
+            "all",
+        ],
+    )
     parser.add_argument("--dry-run", action="store_true", help="Only build pipeline input and request context")
     return parser.parse_args()
 

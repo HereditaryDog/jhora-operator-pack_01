@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 
-REPORT_SEQUENCE = ["summary", "volume_1", "volume_2", "volume_3"]
+REPORT_SEQUENCE = ["summary", "volume_1", "volume_2", "volume_3", "volume_4", "volume_5", "volume_6", "volume_7"]
 FOLLOW_UP_MODE = "follow_up"
 APPENDIX_MODE = "appendix"
 
@@ -15,6 +15,10 @@ HEADING_PATTERNS = {
     "volume_1": re.compile(r"^#{1,2}\s+(卷一：|Volume One|Volume 1)", flags=re.MULTILINE | re.IGNORECASE),
     "volume_2": re.compile(r"^#{1,2}\s+(卷二：|Volume Two|Volume 2)", flags=re.MULTILINE | re.IGNORECASE),
     "volume_3": re.compile(r"^#{1,2}\s+(卷三：|Volume Three|Volume 3)", flags=re.MULTILINE | re.IGNORECASE),
+    "volume_4": re.compile(r"^#{1,2}\s+(卷四：|Volume Four|Volume 4)", flags=re.MULTILINE | re.IGNORECASE),
+    "volume_5": re.compile(r"^#{1,2}\s+(卷五：|Volume Five|Volume 5)", flags=re.MULTILINE | re.IGNORECASE),
+    "volume_6": re.compile(r"^#{1,2}\s+(卷六：|Volume Six|Volume 6)", flags=re.MULTILINE | re.IGNORECASE),
+    "volume_7": re.compile(r"^#{1,2}\s+(卷七：|Volume Seven|Volume 7)", flags=re.MULTILINE | re.IGNORECASE),
     "follow_up": re.compile(r"^#{1,2}\s+(补充卷|针对性追问答复|Follow[- ]?Up)", flags=re.MULTILINE),
 }
 
@@ -98,7 +102,7 @@ def _trim_to_heading(text: str, mode: str) -> str:
 
 def _cut_summary_before_volume_heading(text: str) -> str:
     volume_match = re.search(
-        r"^#{1,2}\s+(卷[一二三四五六七八九十]：|Volume\s+(One|Two|Three|[123]))",
+        r"^#{1,2}\s+(卷[一二三四五六七八九十]：|Volume\s+(One|Two|Three|Four|Five|Six|Seven|[1-7]))",
         text,
         flags=re.MULTILINE | re.IGNORECASE,
     )

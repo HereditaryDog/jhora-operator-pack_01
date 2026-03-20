@@ -19,7 +19,17 @@ from language_utils import analyze_language_consistency, extract_language_target
 from report_assembler import modes_for_requested_run
 
 
-DEFAULT_MODES = ["summary", "volume_1", "volume_2", "volume_3", "follow_up"]
+DEFAULT_MODES = [
+    "summary",
+    "volume_1",
+    "volume_2",
+    "volume_3",
+    "volume_4",
+    "volume_5",
+    "volume_6",
+    "volume_7",
+    "follow_up",
+]
 BASE_URL_POLICY = (
     "normalize base URL, collapse duplicated scheme prefixes, then probe /v1/responses, /v1/chat/completions, /chat/completions, "
     "/v1/messages, /messages, and finally curl /v1/chat/completions"

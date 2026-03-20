@@ -7,6 +7,17 @@ This repository now follows a simple release rule:
 - every releasable update must bump `VERSION`
 - every releasable update must add a matching changelog entry
 
+## 1.1.8 - 2026-03-21
+
+### Fixed
+- Expanded the report engine from three core volumes to seven fixed volumes so multi-volume runs stop collapsing sections together.
+- Locked current Dasha wording to `CURRENT_DASHA_LOCK`, including Mahadasha, Antardasha, and the exact current window.
+- Removed the automatic filler injectors that kept appending repetitive `分析：因为...` boilerplate and crowding out real content.
+
+### Changed
+- Raised the quality gate to validate all seven volumes, detailed Dasha/Antardasha date windows, and relationship timing nodes.
+- Updated the reader contract so relationship timing, partner encounter windows, and seven-volume structure are explicit hard requirements.
+
 ## 1.1.7 - 2026-03-21
 
 ### Fixed

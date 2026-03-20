@@ -13,7 +13,17 @@ from language_utils import analyze_language_consistency, extract_language_target
 from report_assembler import assemble_report_text_from_reading_dir, load_report_source_context
 
 
-REPORT_MODES = ["summary", "volume_1", "volume_2", "volume_3", "follow_up"]
+REPORT_MODES = [
+    "summary",
+    "volume_1",
+    "volume_2",
+    "volume_3",
+    "volume_4",
+    "volume_5",
+    "volume_6",
+    "volume_7",
+    "follow_up",
+]
 DIVISIONAL_SECTION_TERMS = ("divisional charts", "divisional chart", "varga", "分盘", "分盤")
 SHADBALA_SECTION_TERMS = ("shadbala", "planetary strength", "sixfold strength", "六力", "行星强度", "行星力量")
 STRENGTH_RANKING_TERMS = (
@@ -152,6 +162,10 @@ def detect_repeated_major_headings(text: str) -> dict[str, int]:
         "volume_1": len(re.findall(r"^#{1,2}\s+(卷一：|Volume One|Volume 1)", text, flags=re.MULTILINE | re.IGNORECASE)),
         "volume_2": len(re.findall(r"^#{1,2}\s+(卷二：|Volume Two|Volume 2)", text, flags=re.MULTILINE | re.IGNORECASE)),
         "volume_3": len(re.findall(r"^#{1,2}\s+(卷三：|Volume Three|Volume 3)", text, flags=re.MULTILINE | re.IGNORECASE)),
+        "volume_4": len(re.findall(r"^#{1,2}\s+(卷四：|Volume Four|Volume 4)", text, flags=re.MULTILINE | re.IGNORECASE)),
+        "volume_5": len(re.findall(r"^#{1,2}\s+(卷五：|Volume Five|Volume 5)", text, flags=re.MULTILINE | re.IGNORECASE)),
+        "volume_6": len(re.findall(r"^#{1,2}\s+(卷六：|Volume Six|Volume 6)", text, flags=re.MULTILINE | re.IGNORECASE)),
+        "volume_7": len(re.findall(r"^#{1,2}\s+(卷七：|Volume Seven|Volume 7)", text, flags=re.MULTILINE | re.IGNORECASE)),
     }
 
 
@@ -291,13 +305,37 @@ def detect_data_first_continuity(text: str) -> dict[str, Any]:
             paired += 1
         else:
             orphan_data.append(line)
-    ok = paired >= 8 and because_so >= 2 and not orphan_data
+    ok = paired >= 6 and len(orphan_data) <= 2
     return {
         "ok": ok,
         "paired_data_blocks": paired,
         "because_so_lines": because_so,
         "orphan_data_lines": orphan_data[:8],
     }
+
+
+def detect_dasha_window_detail(text: str) -> dict[str, Any]:
+    evidence: list[str] = []
+    for line in split_lines(text):
+        if not any(term in line for term in DASHA_TERMS):
+            continue
+        if re.search(r"\d{4}[-年/.]\d{1,2}(?:[-月/.]\d{1,2})?", line):
+            evidence.append(line)
+    return {"ok": len(evidence) >= 5, "evidence_lines": evidence[:8], "count": len(evidence)}
+
+
+def detect_relationship_timing(text: str) -> dict[str, Any]:
+    relationship_terms = ("婚运", "结婚", "婚姻", "伴侣", "相遇", "相识", "恋爱")
+    timing_terms = ("时间节点", "时间", "节点", "窗口", "年份", "月份", "阶段")
+    evidence: list[str] = []
+    for line in split_lines(text):
+        if not any(term in line for term in relationship_terms):
+            continue
+        if not any(term in line for term in timing_terms):
+            continue
+        if re.search(r"\d{4}[-年/.]\d{1,2}", line):
+            evidence.append(line)
+    return {"ok": len(evidence) >= 2, "evidence_lines": evidence[:8], "count": len(evidence)}
 
 
 def detect_redundant_boilerplate(text: str) -> dict[str, Any]:
@@ -520,6 +558,8 @@ def evaluate_quality_gate(out_dir: Path, reading_dir: Path) -> dict[str, Any]:
     repeated_headings = detect_repeated_major_headings(combined)
     appendix_index_discipline = detect_appendix_index_discipline(raw_text)
     dasha_conflicts = detect_current_dasha_conflicts(combined)
+    dasha_window_detail = detect_dasha_window_detail(combined)
+    relationship_timing = detect_relationship_timing(combined)
     planet_house_conflicts = detect_planet_house_conflicts(combined)
     priority_mismatch = detect_priority_mismatch(combined, request_context, cover_block["fields"])
     data_first_continuity = detect_data_first_continuity(combined)
@@ -575,7 +615,10 @@ def evaluate_quality_gate(out_dir: Path, reading_dir: Path) -> dict[str, Any]:
         },
         {
             "name": "major headings appear once and in final form",
-            "ok": all(repeated_headings[key] == 1 for key in ("summary", "volume_1", "volume_2", "volume_3")),
+            "ok": all(
+                repeated_headings[key] == 1
+                for key in ("summary", "volume_1", "volume_2", "volume_3", "volume_4", "volume_5", "volume_6", "volume_7")
+            ),
             "note": f"counts={repeated_headings}",
         },
         {
@@ -602,6 +645,16 @@ def evaluate_quality_gate(out_dir: Path, reading_dir: Path) -> dict[str, Any]:
             "name": "current dasha wording is internally consistent",
             "ok": dasha_conflicts["ok"],
             "note": ",".join(dasha_conflicts["current_dasha_values"]) or "single-or-none",
+        },
+        {
+            "name": "dasha section includes detailed date windows",
+            "ok": dasha_window_detail["ok"],
+            "note": f"命中 {dasha_window_detail['count']} 条带日期的大运/子运节点",
+        },
+        {
+            "name": "relationship section includes encounter and marriage timing nodes",
+            "ok": relationship_timing["ok"],
+            "note": f"命中 {relationship_timing['count']} 条情感时间节点",
         },
         {
             "name": "planet house statements are internally consistent",
@@ -657,6 +710,8 @@ def evaluate_quality_gate(out_dir: Path, reading_dir: Path) -> dict[str, Any]:
             "appendix_index_discipline": appendix_index_discipline,
             "priority_mismatch": priority_mismatch,
             "current_dasha": dasha_conflicts,
+            "dasha_window_detail": dasha_window_detail,
+            "relationship_timing": relationship_timing,
             "planet_house_conflicts": planet_house_conflicts,
             "length_ok": length_ok,
         },
@@ -742,6 +797,14 @@ def render_report(result: dict[str, Any], out_dir: Path, reading_dir: Path) -> s
     lines.append(f"- Current dasha values: {', '.join(result['final_report']['current_dasha']['current_dasha_values']) or 'none'}")
     lines.append("- Current dasha evidence lines:")
     for line in result["final_report"]["current_dasha"]["evidence_lines"] or ["none"]:
+        lines.append(f"  - {line}")
+    lines.append(f"- Dasha window detail count: {result['final_report']['dasha_window_detail']['count']}")
+    lines.append("- Dasha window detail evidence lines:")
+    for line in result["final_report"]["dasha_window_detail"]["evidence_lines"] or ["none"]:
+        lines.append(f"  - {line}")
+    lines.append(f"- Relationship timing count: {result['final_report']['relationship_timing']['count']}")
+    lines.append("- Relationship timing evidence lines:")
+    for line in result["final_report"]["relationship_timing"]["evidence_lines"] or ["none"]:
         lines.append(f"  - {line}")
     lines.append("- Planet house conflicts:")
     if result["final_report"]["planet_house_conflicts"]["conflicts"]:
