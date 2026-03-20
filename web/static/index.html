@@ -1953,7 +1953,7 @@
       const fieldReportLanguage = document.getElementById("field-report-language");
       const tabButtons = Array.from(document.querySelectorAll("[data-tab]"));
       const tabPanels = Array.from(document.querySelectorAll("[data-panel]"));
-      const APP_VERSION = "v1.1.6";
+      const APP_VERSION = "v1.1.7";
       const STORAGE_PREFIX = "jhora-web";
       const STORAGE_KEYS = {
         draft: `${STORAGE_PREFIX}:draft`,
@@ -2037,6 +2037,26 @@
         } catch (error) {
           console.warn("localStorage remove skipped", error);
         }
+      }
+
+      async function readJsonResponse(response, kind) {
+        const contentType = String(response.headers.get("content-type") || "").toLowerCase();
+        const raw = await response.text();
+        const trimmed = raw.trim();
+        if (contentType.includes("application/json") || trimmed.startsWith("{") || trimmed.startsWith("[")) {
+          try {
+            return JSON.parse(trimmed || "{}");
+          } catch (error) {
+            throw new Error(`${kind}_invalid_json`);
+          }
+        }
+        if (response.status) {
+          throw new Error(`${kind}_http_${response.status}`);
+        }
+        if (trimmed.startsWith("<")) {
+          throw new Error(`${kind}_html_response`);
+        }
+        throw new Error(`${kind}_invalid_response`);
       }
 
       function serializeDraft() {
@@ -2506,6 +2526,22 @@
           unauthorized: "请先完成验证。",
           status_unavailable: "状态连接短暂中断，正在重试。",
           status_snapshot_retry: "状态正在刷新，已保留最近一次进度。",
+          auth_unavailable: "入口状态暂时不可用。请刷新页面，或稍后再试。",
+          auth_invalid_json: "入口状态返回异常，页面还没拿到可用响应。",
+          auth_invalid_response: "入口状态返回异常，页面还没拿到可用响应。",
+          auth_html_response: isTunnelHost
+            ? "当前通过临时访问入口打开，验证页拦截了接口请求。请先完成该入口验证，或改用正式域名。"
+            : "入口返回了非标准页面，请刷新后重试。",
+          auth_http_503: "服务暂时不可达，请稍后刷新。",
+          auth_http_502: "服务网关暂时不可达，请稍后刷新。",
+          auth_http_504: "入口连接超时，请稍后刷新。",
+          auth_http_511: isTunnelHost
+            ? "当前通过临时访问入口打开，验证页拦截了接口请求。请先完成该入口验证，或改用正式域名。"
+            : "入口请求被外部网关拦截。请刷新页面后重试。",
+          login_invalid_json: "登录响应异常，请刷新页面后再试。",
+          login_html_response: "登录请求被外部入口拦截，请先完成入口验证。",
+          submit_invalid_json: "提交响应异常，请刷新页面后再试。",
+          submit_html_response: "提交请求被外部入口拦截，请先完成入口验证。",
         };
         if (map[text]) return map[text];
         if (text === "status_http_511") {
@@ -2607,12 +2643,35 @@
       }
 
       async function ensureAuthenticated() {
-        const response = await fetch("/api/me", { cache: "no-store" });
-        const payload = await response.json();
-        setVersionBadge(payload.version);
-        setAuthedUi(Boolean(payload.authenticated), Boolean(payload.auth_enabled));
-        showVersionWarning(payload.version);
-        return payload;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+          const response = await fetch("/api/me", {
+            cache: "no-store",
+            headers: { Accept: "application/json" },
+            signal: controller.signal,
+          });
+          const payload = await readJsonResponse(response, "auth");
+          setVersionBadge(payload.version);
+          setAuthedUi(Boolean(payload.authenticated), Boolean(payload.auth_enabled));
+          showVersionWarning(payload.version);
+          return payload;
+        } catch (error) {
+          const reason = error?.name === "AbortError" ? "auth_unavailable" : (error.message || "auth_unavailable");
+          authState.textContent = explainError(reason);
+          loginPanel.classList.add("hidden");
+          appShell.classList.add("hidden");
+          logoutButton.classList.add("hidden");
+          setVersionBadge(APP_VERSION);
+          return {
+            authenticated: false,
+            auth_enabled: true,
+            version: APP_VERSION,
+            degraded: true,
+          };
+        } finally {
+          clearTimeout(timeout);
+        }
       }
 
       async function refreshList() {
@@ -2621,7 +2680,7 @@
           await ensureAuthenticated();
           return;
         }
-        await response.json();
+        await readJsonResponse(response, "list");
       }
 
       async function fetchStatus(requestId) {
@@ -2633,7 +2692,7 @@
         if (!response.ok) {
           throw new Error(`status_http_${response.status}`);
         }
-        const snapshot = await response.json();
+        const snapshot = await readJsonResponse(response, "status");
         renderStatus(snapshot);
         if (snapshot.status === "completed" || snapshot.status === "failed") {
           if (pollTimer) {
@@ -2696,7 +2755,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ password: loginPassword.value }),
           });
-          const result = await response.json();
+          const result = await readJsonResponse(response, "login");
           if (!response.ok || !result.ok) {
             throw new Error(result.error || `login_http_${response.status}`);
           }
@@ -2757,7 +2816,7 @@
             await ensureAuthenticated();
             throw new Error("unauthorized");
           }
-          const result = await response.json();
+          const result = await readJsonResponse(response, "submit");
           if (!response.ok || !result.ok) {
             throw new Error(result.error || `submit_http_${response.status}`);
           }
@@ -2795,12 +2854,15 @@
       setVersionBadge(APP_VERSION);
       restoreSessionState();
       ensureAuthenticated().then((payload) => {
+        if (payload.degraded) {
+          return;
+        }
         if (payload.authenticated || !payload.auth_enabled) {
           if (currentRequestId) {
             startPolling(currentRequestId);
             syncRequestStatus(currentRequestId).catch(() => {});
           } else {
-            refreshList();
+            refreshList().catch(() => {});
           }
         }
       });

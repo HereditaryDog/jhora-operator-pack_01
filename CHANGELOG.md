@@ -7,6 +7,15 @@ This repository now follows a simple release rule:
 - every releasable update must bump `VERSION`
 - every releasable update must add a matching changelog entry
 
+## 1.1.7 - 2026-03-21
+
+### Fixed
+- Hardened the portal startup flow so a non-JSON `/api/me` response, tunnel interception page, or temporary gateway error no longer leaves the UI stuck on “正在确认访问状态…”.
+- Added safe JSON parsing for auth, login, submit, and status reads so external HTML responses degrade into user-facing messages instead of uncaught script failures.
+
+### Changed
+- Refined startup and gateway-error copy to distinguish app failures from temporary tunnel or external entry-point interception.
+
 ## 1.1.6 - 2026-03-21
 
 ### Changed
