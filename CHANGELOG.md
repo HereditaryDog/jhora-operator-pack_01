@@ -18,6 +18,15 @@ This repository now follows a simple release rule:
 - Refactored the main portal into a chat composer plus GUI work tabs for recognized fields, precise fields, and generation progress.
 - Reworked narrow-screen actions so the primary submit action, utility buttons, and work tabs no longer crowd each other.
 
+## 1.1.5 - 2026-03-20
+
+### Fixed
+- Removed the duplicate parsed preview node so the work area no longer depends on invalid duplicated IDs.
+
+### Changed
+- Reworked the GUI tabs into a lighter workspace navigation strip instead of three equal-width pills forced into the same row.
+- Grouped tabs and panels inside a dedicated workspace container so the preview, fields, and progress sections read as one area instead of a cramped stack.
+
 ## 1.1.3 - 2026-03-20
 
 ### Fixed
