@@ -536,12 +536,23 @@ def parse_json_loose(raw: str) -> dict[str, Any]:
                     continue
                 parsed.append(obj)
 
+        def pick_dict(candidate: Any) -> dict[str, Any] | None:
+            if isinstance(candidate, dict):
+                return candidate
+            if isinstance(candidate, list):
+                for item in reversed(candidate):
+                    if isinstance(item, dict):
+                        return item
+            return None
+
         for obj in reversed(parsed):
-            if isinstance(obj, dict) and any(key in obj for key in ("choices", "output", "content")):
-                return obj
+            picked = pick_dict(obj)
+            if picked and any(key in picked for key in ("choices", "output", "content")):
+                return picked
         for obj in reversed(parsed):
-            if isinstance(obj, dict):
-                return obj
+            picked = pick_dict(obj)
+            if picked:
+                return picked
         raise
 
 
@@ -725,36 +736,42 @@ def run_mode(
 
     for model in models:
         if is_gemini_openai_compat_base(base_url):
-            try:
-                text, fb_meta = _curl_chat_fallback(
-                    base_url=base_url,
-                    auth_secret=auth_secret,
-                    use_x_api_key=use_x_api_key,
-                    model=model,
-                    messages=fallback_messages,
-                    temperature=temperature,
-                    timeout=timeout,
-                )
-                meta = {
-                    "mode": mode,
-                    "model": model,
-                    "endpoint": fb_meta["endpoint"],
-                    "api_kind": fb_meta["api_kind"],
-                    "status": fb_meta["http_status"],
-                    "generated_at": int(time.time()),
-                }
-                return text, meta
-            except Exception as e:  # noqa: BLE001
-                errors.append(
-                    {
+            last_error: str | None = None
+            attempts = max(1, retries + 1)
+            for attempt in range(attempts):
+                try:
+                    text, fb_meta = _curl_chat_fallback(
+                        base_url=base_url,
+                        auth_secret=auth_secret,
+                        use_x_api_key=use_x_api_key,
+                        model=model,
+                        messages=fallback_messages,
+                        temperature=temperature,
+                        timeout=timeout,
+                    )
+                    meta = {
+                        "mode": mode,
                         "model": model,
-                        "endpoint": normalize_base_url(base_url) + "/chat/completions",
-                        "api_kind": "curl-chat-fallback",
-                        "status": None,
-                        "error": str(e),
+                        "endpoint": fb_meta["endpoint"],
+                        "api_kind": fb_meta["api_kind"],
+                        "status": fb_meta["http_status"],
+                        "generated_at": int(time.time()),
                     }
-                )
-                continue
+                    return text, meta
+                except Exception as e:  # noqa: BLE001
+                    last_error = str(e)
+                    if attempt < attempts - 1:
+                        time.sleep(backoff * (2**attempt))
+            errors.append(
+                {
+                    "model": model,
+                    "endpoint": normalize_base_url(base_url) + "/chat/completions",
+                    "api_kind": "curl-chat-fallback",
+                    "status": None,
+                    "error": last_error or "unknown error",
+                }
+            )
+            continue
         for call in candidate_calls(base_url, model, prompt_text, user_content, max_tokens, temperature):
             result = run_attempt(call, auth_secret, use_x_api_key, timeout, retries, backoff)
             if verbose:

@@ -8,6 +8,7 @@ import hmac
 import json
 import mimetypes
 import os
+import queue
 import secrets
 import subprocess
 import sys
@@ -315,67 +316,103 @@ def build_status_snapshot(config: WebConfig, request_id: str) -> dict[str, Any]:
         if not snapshot.get("failure_detail") and snapshot.get("failure_reason"):
             snapshot["failure_detail"] = str(snapshot["failure_reason"])
 
-    if snapshot.get("status") == "completed":
-        snapshot["download_urls"] = {
-            "docx": f"/artifacts/{request_id}/pipeline_output/report_user_visible.docx",
-            "markdown": f"/artifacts/{request_id}/pipeline_output/report_user_visible.md",
-            "acceptance_report": f"/artifacts/{request_id}/pipeline_output/e2e_acceptance_report.md",
-        }
+    download_urls: dict[str, str] = {}
+    if docx_path.exists():
+        download_urls["docx"] = f"/artifacts/{request_id}/pipeline_output/report_user_visible.docx"
+    if report_path.exists():
+        download_urls["markdown"] = f"/artifacts/{request_id}/pipeline_output/report_user_visible.md"
+    if acceptance_report_path.exists():
+        download_urls["acceptance_report"] = f"/artifacts/{request_id}/pipeline_output/e2e_acceptance_report.md"
+    if download_urls:
+        snapshot["download_urls"] = download_urls
     return snapshot
 
 
 class ConfiguredHTTPServer(ThreadingHTTPServer):
     def __init__(self, server_address: tuple[str, int], request_handler_class: type[BaseHTTPRequestHandler], *, config: WebConfig) -> None:
         self.config = config
-        self.job_slots = threading.Semaphore(config.max_concurrent_jobs)
+        self.job_queue: queue.Queue[tuple[str, dict[str, Any]]] = queue.Queue()
         super().__init__(server_address, request_handler_class)
+        self._start_workers()
+        self._recover_pending_requests()
+
+    def _start_workers(self) -> None:
+        for index in range(self.config.max_concurrent_jobs):
+            thread = threading.Thread(target=self._worker_loop, name=f"jhora-worker-{index + 1}", daemon=True)
+            thread.start()
+
+    def _worker_loop(self) -> None:
+        while True:
+            request_id, payload = self.job_queue.get()
+            try:
+                self._run_request_job(request_id, payload)
+            finally:
+                self.job_queue.task_done()
+
+    def _recover_pending_requests(self) -> None:
+        if not self.config.out_root.exists():
+            return
+        for request_dir in sorted(self.config.out_root.iterdir(), key=lambda item: item.stat().st_mtime):
+            if not request_dir.is_dir():
+                continue
+            record_path = request_dir / "web_request.json"
+            submission_path = request_dir / "web_submission.json"
+            if not record_path.exists() or not submission_path.exists():
+                continue
+            record = read_json(record_path)
+            if record.get("status") not in {"queued", "running", "unknown"}:
+                continue
+            payload = read_json(submission_path)
+            record["status"] = "queued"
+            record["pid"] = None
+            record["updated_at"] = now_iso()
+            write_json(record_path, record)
+            self.job_queue.put((request_dir.name, payload))
 
     def launch_request(self, request_id: str, payload: dict[str, Any]) -> None:
-        thread = threading.Thread(target=self._run_request_job, args=(request_id, payload), daemon=True)
-        thread.start()
-
-    def _run_request_job(self, request_id: str, payload: dict[str, Any]) -> None:
         request_dir = request_dir_for(self.config, request_id)
         request_dir.mkdir(parents=True, exist_ok=True)
         cmd = build_job_command(self.config, request_id, payload)
+        write_json(request_dir / "web_submission.json", payload)
+        write_json(request_dir / "web_request.json", build_initial_job_record(request_id, payload, cmd))
+        self.job_queue.put((request_id, payload))
+
+    def _run_request_job(self, request_id: str, payload: dict[str, Any]) -> None:
+        request_dir = request_dir_for(self.config, request_id)
+        cmd = build_job_command(self.config, request_id, payload)
         record_path = request_dir / "web_request.json"
-        submission_path = request_dir / "web_submission.json"
-        write_json(submission_path, payload)
-        record = build_initial_job_record(request_id, payload, cmd)
+        record = read_json(record_path) if record_path.exists() else build_initial_job_record(request_id, payload, cmd)
+        proc = subprocess.Popen(  # noqa: S603
+            cmd,
+            cwd=str(PROJECT_ROOT),
+            env={**os.environ, "PROJECT_ROOT": str(PROJECT_ROOT), "OPENCLAW_WORKSPACE": str(PROJECT_ROOT)},
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        record["status"] = "running"
+        record["pid"] = proc.pid
+        record["updated_at"] = now_iso()
         write_json(record_path, record)
 
-        with self.job_slots:
-            proc = subprocess.Popen(  # noqa: S603
-                cmd,
-                cwd=str(PROJECT_ROOT),
-                env={**os.environ, "PROJECT_ROOT": str(PROJECT_ROOT), "OPENCLAW_WORKSPACE": str(PROJECT_ROOT)},
-                text=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-            )
-            record["status"] = "running"
-            record["pid"] = proc.pid
-            record["updated_at"] = now_iso()
-            write_json(record_path, record)
-
-            stdout, stderr = proc.communicate()
-            handoff_receipt_path = request_dir / "openclaw_handoff_receipt.json"
-            handoff = read_json(handoff_receipt_path) if handoff_receipt_path.exists() else {}
-            record["returncode"] = proc.returncode
-            record["stdout_tail"] = (stdout or "")[-4000:]
-            record["stderr_tail"] = (stderr or "")[-4000:]
-            record["handoff_receipt"] = str(handoff_receipt_path) if handoff_receipt_path.exists() else ""
-            record["quality_gate_ok"] = bool(handoff.get("quality_gate_ok"))
-            record["quality_gate_score"] = int(handoff.get("quality_gate_score") or 0)
-            record["report_path"] = str((request_dir / "pipeline_output" / "report_user_visible.md")) if (request_dir / "pipeline_output" / "report_user_visible.md").exists() else ""
-            record["docx_path"] = str((request_dir / "pipeline_output" / "report_user_visible.docx")) if (request_dir / "pipeline_output" / "report_user_visible.docx").exists() else ""
-            record["errors"] = handoff.get("errors") or []
-            if proc.returncode == 0 and handoff.get("quality_gate_ok") and record["docx_path"]:
-                record["status"] = "completed"
-            else:
-                record["status"] = "failed"
-            record["updated_at"] = now_iso()
-            write_json(record_path, record)
+        stdout, stderr = proc.communicate()
+        handoff_receipt_path = request_dir / "openclaw_handoff_receipt.json"
+        handoff = read_json(handoff_receipt_path) if handoff_receipt_path.exists() else {}
+        record["returncode"] = proc.returncode
+        record["stdout_tail"] = (stdout or "")[-4000:]
+        record["stderr_tail"] = (stderr or "")[-4000:]
+        record["handoff_receipt"] = str(handoff_receipt_path) if handoff_receipt_path.exists() else ""
+        record["quality_gate_ok"] = bool(handoff.get("quality_gate_ok"))
+        record["quality_gate_score"] = int(handoff.get("quality_gate_score") or 0)
+        record["report_path"] = str((request_dir / "pipeline_output" / "report_user_visible.md")) if (request_dir / "pipeline_output" / "report_user_visible.md").exists() else ""
+        record["docx_path"] = str((request_dir / "pipeline_output" / "report_user_visible.docx")) if (request_dir / "pipeline_output" / "report_user_visible.docx").exists() else ""
+        record["errors"] = handoff.get("errors") or []
+        if proc.returncode == 0 and handoff.get("quality_gate_ok") and record["docx_path"]:
+            record["status"] = "completed"
+        else:
+            record["status"] = "failed"
+        record["updated_at"] = now_iso()
+        write_json(record_path, record)
 
 
 class WebHandler(BaseHTTPRequestHandler):

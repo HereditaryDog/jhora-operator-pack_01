@@ -1762,8 +1762,8 @@
         };
         if (status === "completed") return 100;
         if (status === "failed") {
-          if (snapshot.failure_reason === "quality_gate_failed") return 96;
-          return Math.min(map[currentMode] || 18, 96);
+          const gateScore = Number(snapshot.quality_gate_score || 0);
+          return gateScore > 0 ? gateScore : 100;
         }
         if (status === "queued") return 8;
         if (status === "running" && !currentMode) return 18;
@@ -1774,18 +1774,16 @@
         const progress = computeProgress(snapshot);
         const currentMode = snapshot.reading_state?.current_mode || "";
         const status = snapshot.status || "idle";
-        const failedLabel = snapshot.failure_reason === "quality_gate_failed"
-          ? "报告已生成，但质检未通过"
-          : (currentMode ? `在 ${currentMode} 阶段停止` : "这次生成未完成");
-        const labelMap = {
-          idle: "等待进入流水线",
-          queued: "请求已进入队列",
-          running: currentMode ? `正在生成 ${currentMode}` : "正在启动正式流水线",
-          completed: "最终报告已生成",
-          failed: failedLabel,
-        };
+        let label = "正在处理中";
+        if (status === "idle") label = "等待进入流水线";
+        if (status === "queued") label = "请求已进入队列";
+        if (status === "running") label = currentMode ? `正在生成 ${currentMode}` : "正在启动正式流水线";
+        if (status === "completed") label = "最终报告已生成";
+        if (status === "failed") {
+          label = snapshot.docx_path || snapshot.report_path ? "Gate 未通过，但草稿已生成" : "这次生成未完成";
+        }
         progressFill.style.width = `${progress}%`;
-        progressLabel.textContent = labelMap[status] || "正在处理中";
+        progressLabel.textContent = label;
         progressValue.textContent = `${progress}%`;
       }
 
@@ -2037,13 +2035,11 @@
         const failureBlock = status === "failed"
           ? `<div class="status-meta">失败原因：${snapshot.failure_detail || explainError(snapshot.failure_reason || snapshot.error || "failed")}</div>`
           : "";
-        const links = snapshot.download_urls
-          ? `<div class="links">
-               <a href="${snapshot.download_urls.docx}">下载 DOCX</a>
-               <a href="${snapshot.download_urls.markdown}">查看 Markdown</a>
-               <a href="${snapshot.download_urls.acceptance_report}">查看 Gate 报告</a>
-             </div>`
-          : "";
+        const linkItems = [];
+        if (snapshot.download_urls?.docx) linkItems.push(`<a href="${snapshot.download_urls.docx}">下载 DOCX</a>`);
+        if (snapshot.download_urls?.markdown) linkItems.push(`<a href="${snapshot.download_urls.markdown}">查看 Markdown</a>`);
+        if (snapshot.download_urls?.acceptance_report) linkItems.push(`<a href="${snapshot.download_urls.acceptance_report}">查看 Gate 报告</a>`);
+        const links = linkItems.length ? `<div class="links">${linkItems.join("")}</div>` : "";
         setStatusHtml(`
           <div class="status-pill">${status}</div>
           <div class="status-meta"><span class="mono">${snapshot.request_id || ""}</span></div>
