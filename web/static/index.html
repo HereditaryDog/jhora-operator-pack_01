@@ -334,22 +334,61 @@
 
       .primary-flow {
         display: grid;
-        gap: 18px;
+        gap: 20px;
       }
 
-      .control-row {
-        display: flex;
-        flex-wrap: wrap;
+      .portal-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .tab-button {
+        width: 100%;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.032);
+        color: rgba(255, 255, 255, 0.68);
+        padding: 10px 16px;
+        font-size: 0.76rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition: background 0.22s, border-color 0.22s, color 0.22s, box-shadow 0.22s;
+      }
+
+      .tab-button[aria-selected="true"] {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.18);
+        color: rgba(255, 255, 255, 0.95);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+
+      .tab-panels {
+        display: grid;
+      }
+
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.is-active {
+        display: grid;
+      }
+
+      .utility-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
         align-items: center;
       }
 
-      .control-row-secondary {
-        justify-content: flex-start;
+      .action-stack {
+        display: grid;
+        gap: 14px;
       }
 
-      .control-row-primary {
-        justify-content: flex-end;
+      .action-stack .primary-button {
+        width: 100%;
       }
 
       .pill-select,
@@ -412,7 +451,7 @@
         justify-content: space-between;
         align-items: center;
         gap: 18px;
-        margin-top: 12px;
+        margin-top: 6px;
       }
 
       .composer-hint {
@@ -473,10 +512,6 @@
         gap: 16px;
       }
 
-      .advanced-fields[hidden] {
-        display: none !important;
-      }
-
       .field-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -505,7 +540,7 @@
       .progress-shell {
         display: grid;
         gap: 12px;
-        padding-top: 8px;
+        padding-top: 2px;
       }
 
       .progress-track {
@@ -655,35 +690,30 @@
           align-items: stretch;
         }
 
-        .controls {
-          grid-template-columns: 1fr;
-        }
-
         .composer-hint {
           max-width: none;
         }
       }
 
       @media (max-width: 560px) {
-        .controls {
+        .portal-tabs,
+        .utility-actions {
           grid-template-columns: 1fr;
-          gap: 12px;
-        }
-
-        .control-row,
-        .control-row-secondary,
-        .control-row-primary {
-          width: 100%;
-          justify-content: space-between;
         }
 
         .primary-button,
         .ghost-button {
+          width: 100%;
           min-width: 0;
         }
 
         .composer-meta {
           align-items: stretch;
+        }
+
+        .preview-row {
+          grid-template-columns: 1fr;
+          gap: 6px;
         }
       }
 
@@ -739,91 +769,107 @@
                   </div>
 
                   <div class="composer-meta">
-                    <div class="composer-hint">把基本出生信息写清，再补一句你现在最想先看清什么。</div>
-                    <button id="submit-button" class="primary-button" type="submit">开始</button>
+                    <div class="composer-hint">先把核心信息写清。下面的工作区会把识别结果、精确字段和生成进度分开整理。</div>
                   </div>
 
-                  <section id="advanced-fields" class="advanced-fields hidden">
-                    <div class="field-grid">
-                      <label class="field">
-                        姓名
-                        <input id="field-name" type="text" placeholder="例如：王某" />
-                      </label>
-                      <label class="field">
-                        性别
-                        <select id="field-gender">
-                          <option value="">不填</option>
-                          <option value="女">女</option>
-                          <option value="男">男</option>
-                        </select>
-                      </label>
-                    </div>
+                  <div class="portal-tabs" role="tablist" aria-label="工作区切换">
+                    <button id="tab-button-preview" class="tab-button" type="button" role="tab" aria-selected="true" aria-controls="panel-preview" data-tab="preview">识别摘要</button>
+                    <button id="tab-button-fields" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-fields" data-tab="fields">精确字段</button>
+                    <button id="tab-button-progress" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-progress" data-tab="progress">生成进度</button>
+                  </div>
 
-                    <div class="field-grid">
-                      <label class="field">
-                        出生日期
-                        <input id="field-birth-date" type="date" />
-                      </label>
-                      <label class="field">
-                        出生时间
-                        <input id="field-birth-time" type="time" />
-                      </label>
-                    </div>
+                  <div class="tab-panels">
+                    <section id="panel-preview" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-button-preview" data-panel="preview">
+                      <div id="parsed-preview" class="parsed-preview">
+                        <div>输入后会在这里显示识别到的关键信息。</div>
+                      </div>
+                    </section>
 
-                    <div class="field-grid">
-                      <label class="field">
-                        时区
-                        <input id="field-timezone" type="text" value="8" />
-                      </label>
-                      <label class="field">
-                        出生地
-                        <input id="field-location" type="text" placeholder="例如：江苏南京溧水" />
-                      </label>
-                    </div>
+                    <section id="panel-fields" class="tab-panel" role="tabpanel" aria-labelledby="tab-button-fields" data-panel="fields">
+                      <section id="advanced-fields" class="advanced-fields">
+                        <div class="field-grid">
+                          <label class="field">
+                            姓名
+                            <input id="field-name" type="text" placeholder="例如：王某" />
+                          </label>
+                          <label class="field">
+                            性别
+                            <select id="field-gender">
+                              <option value="">不填</option>
+                              <option value="女">女</option>
+                              <option value="男">男</option>
+                            </select>
+                          </label>
+                        </div>
 
-                    <div class="field-grid">
-                      <label class="field">
-                        优先主题
-                        <select id="field-priority">
-                          <option value="完整分析">完整分析</option>
-                          <option value="事业财运">事业财运</option>
-                          <option value="感情关系">感情关系</option>
-                          <option value="未来3年趋势">未来3年趋势</option>
-                        </select>
-                      </label>
-                      <label class="field">
-                        报告语言
-                        <select id="field-report-language">
-                          <option value="auto">跟随输入</option>
-                          <option value="zh-CN">中文</option>
-                          <option value="en-US">English</option>
-                        </select>
-                      </label>
-                    </div>
-                  </section>
+                        <div class="field-grid">
+                          <label class="field">
+                            出生日期
+                            <input id="field-birth-date" type="date" />
+                          </label>
+                          <label class="field">
+                            出生时间
+                            <input id="field-birth-time" type="time" />
+                          </label>
+                        </div>
 
-                  <div class="controls">
-                    <div class="control-row control-row-secondary">
-                      <button id="toggle-advanced" class="ghost-button" type="button">补精确字段</button>
-                    </div>
-                    <div class="control-row control-row-primary">
+                        <div class="field-grid">
+                          <label class="field">
+                            时区
+                            <input id="field-timezone" type="text" value="8" />
+                          </label>
+                          <label class="field">
+                            出生地
+                            <input id="field-location" type="text" placeholder="例如：江苏南京溧水" />
+                          </label>
+                        </div>
+
+                        <div class="field-grid">
+                          <label class="field">
+                            优先主题
+                            <select id="field-priority">
+                              <option value="完整分析">完整分析</option>
+                              <option value="事业财运">事业财运</option>
+                              <option value="感情关系">感情关系</option>
+                              <option value="未来3年趋势">未来3年趋势</option>
+                            </select>
+                          </label>
+                          <label class="field">
+                            报告语言
+                            <select id="field-report-language">
+                              <option value="auto">跟随输入</option>
+                              <option value="zh-CN">中文</option>
+                              <option value="en-US">English</option>
+                            </select>
+                          </label>
+                        </div>
+                      </section>
+                    </section>
+
+                    <section id="panel-progress" class="tab-panel" role="tabpanel" aria-labelledby="tab-button-progress" data-panel="progress">
+                      <section id="progress-shell" class="progress-shell">
+                        <div class="progress-track">
+                          <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                        <div class="progress-meta">
+                          <span id="progress-label">等待开始</span>
+                          <strong id="progress-value">0%</strong>
+                        </div>
+                        <div id="status-card" class="compact-status">
+                          <div class="status-meta">提交后，这里会显示当前进度和报告下载入口。</div>
+                        </div>
+                      </section>
+                    </section>
+                  </div>
+
+                  <div class="action-stack">
+                    <button id="submit-button" class="primary-button" type="submit">开始生成</button>
+                    <div class="utility-actions">
+                      <button id="toggle-advanced" class="ghost-button" type="button">打开精确字段</button>
                       <button id="logout-button" class="ghost-button" type="button">退出</button>
                     </div>
                   </div>
                 </form>
-
-                <section id="progress-shell" class="progress-shell">
-                  <div class="progress-track">
-                    <div id="progress-fill" class="progress-fill"></div>
-                  </div>
-                  <div class="progress-meta">
-                    <span id="progress-label">等待开始</span>
-                    <strong id="progress-value">0%</strong>
-                  </div>
-                  <div id="status-card" class="compact-status">
-                    <div class="status-meta">提交后，这里会显示当前进度和报告下载入口。</div>
-                  </div>
-                </section>
               </div>
             </section>
           </div>
@@ -831,7 +877,7 @@
       </div>
     </div>
 
-    <div id="version-badge" class="version-badge">v1.1.3</div>
+    <div id="version-badge" class="version-badge">v1.1.4</div>
 
     <canvas id="orb"></canvas>
     <div id="bh"></div>
@@ -1641,7 +1687,6 @@
       const loginButton = document.getElementById("login-button");
       const loginError = document.getElementById("login-error");
       const appShell = document.getElementById("app-shell");
-      const dockShell = document.getElementById("dock-shell");
       const logoutButton = document.getElementById("logout-button");
       const requestForm = document.getElementById("request-form");
       const submitButton = document.getElementById("submit-button");
@@ -1663,7 +1708,9 @@
       const fieldLocation = document.getElementById("field-location");
       const fieldPriority = document.getElementById("field-priority");
       const fieldReportLanguage = document.getElementById("field-report-language");
-      const APP_VERSION = "v1.1.3";
+      const tabButtons = Array.from(document.querySelectorAll("[data-tab]"));
+      const tabPanels = Array.from(document.querySelectorAll("[data-panel]"));
+      const APP_VERSION = "v1.1.4";
       const STORAGE_PREFIX = "jhora-web";
       const STORAGE_KEYS = {
         draft: `${STORAGE_PREFIX}:draft`,
@@ -1672,6 +1719,7 @@
       };
 
       let currentRequestId = "";
+      let currentTab = "preview";
       let latestSnapshot = null;
       let pollTimer = null;
       let syncingParsedFields = false;
@@ -1696,6 +1744,14 @@
 
       function setVersionBadge(version) {
         versionBadge.textContent = getVersionLabel(version);
+      }
+
+      function showVersionWarning(serverVersion) {
+        const current = getVersionLabel(APP_VERSION);
+        const remote = getVersionLabel(serverVersion);
+        if (remote && remote !== current) {
+          authState.textContent += ` 当前页面版本较旧（${current}），服务端已更新到 ${remote}。请刷新页面。`;
+        }
       }
 
       function readStorage(key, fallback = null) {
@@ -1735,7 +1791,7 @@
           location: fieldLocation.value,
           priority: fieldPriority.value,
           report_language: fieldReportLanguage.value,
-          advanced_open: !advancedFields.hasAttribute("hidden"),
+          active_tab: currentTab,
           manual_fields: Object.fromEntries(
             managedFields.map((field) => [field.id, field.dataset.manual === "1"])
           ),
@@ -1762,13 +1818,7 @@
           field.dataset.manual = draft.manual_fields?.[field.id] ? "1" : "";
         });
 
-        if (draft.advanced_open) {
-          advancedFields.removeAttribute("hidden");
-          toggleAdvanced.textContent = "收起精确字段";
-        } else {
-          advancedFields.setAttribute("hidden", "hidden");
-          toggleAdvanced.textContent = "补精确字段";
-        }
+        setActiveTab(draft.active_tab || (draft.advanced_open ? "fields" : "preview"), { persist: false });
       }
 
       function saveRequestState(snapshot) {
@@ -1788,6 +1838,21 @@
         latestSnapshot = null;
         currentRequestId = "";
         removeStorage(STORAGE_KEYS.request);
+      }
+
+      function setActiveTab(tabName, { persist = true } = {}) {
+        const nextTab = ["preview", "fields", "progress"].includes(tabName) ? tabName : "preview";
+        currentTab = nextTab;
+        tabButtons.forEach((button) => {
+          const selected = button.dataset.tab === nextTab;
+          button.setAttribute("aria-selected", selected ? "true" : "false");
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle("is-active", panel.dataset.panel === nextTab);
+        });
+        if (persist) {
+          saveDraftState();
+        }
       }
 
       function syncFieldValue(field, value) {
@@ -1967,7 +2032,11 @@
       function extractLocation(text) {
         const explicit = text.match(/(?:出生地|地点|城市|location)[：:\s]*([^\n]+)/i);
         if (explicit) {
-          return explicit[1].split(/(?:先看|重点|问题|请做|分析|想看|关注|结婚|婚姻|老公|老婆|配偶|正缘|桃花|未来3年|未来三年|三年趋势|事业财运|感情关系|完整分析)/)[0].trim();
+          return explicit[1]
+            .split(/(?:先看|重点|问题|请做|分析|想看|关注|结婚|婚姻|老公|老婆|配偶|正缘|桃花|未来3年|未来三年|三年趋势|事业财运|感情关系|完整分析)/)[0]
+            .trim()
+            .replace(/^[/、，,。；;\s]+/, "")
+            .replace(/[，,。；;]+$/, "");
         }
         const lines = String(text)
           .split(/\n+/)
@@ -2046,6 +2115,7 @@
 
       function explainError(raw) {
         const text = String(raw || "").trim();
+        const isTunnelHost = /(^|\\.)loca\\.lt$/i.test(window.location.hostname || "");
         const map = {
           missing_name: "还缺姓名。",
           missing_birth_date: "还缺出生日期。",
@@ -2058,6 +2128,11 @@
           status_snapshot_retry: "状态正在刷新，已保留最近一次进度。",
         };
         if (map[text]) return map[text];
+        if (text === "status_http_511") {
+          return isTunnelHost
+            ? "当前通过临时访问入口打开，状态请求被外部验证页拦截。请先完成该入口验证，或改用正式域名。"
+            : "当前状态请求被外部网关拦截。请刷新页面后重试。";
+        }
         if (text.startsWith("submit_http_")) return `提交失败（${text.replace("submit_http_", "HTTP ")}）。`;
         if (text.startsWith("status_http_")) return `进度读取失败（${text.replace("status_http_", "HTTP ")}）。`;
         if (text.startsWith("login_http_")) return `验证失败（${text.replace("login_http_", "HTTP ")}）。`;
@@ -2147,6 +2222,9 @@
           ${failureBlock}
           ${links}
         `);
+        if (["queued", "running", "completed", "failed", "unknown"].includes(status)) {
+          setActiveTab("progress", { persist: false });
+        }
       }
 
       async function ensureAuthenticated() {
@@ -2154,6 +2232,7 @@
         const payload = await response.json();
         setVersionBadge(payload.version);
         setAuthedUi(Boolean(payload.authenticated), Boolean(payload.auth_enabled));
+        showVersionWarning(payload.version);
         return payload;
       }
 
@@ -2210,16 +2289,14 @@
         }, 4000);
       }
 
+      tabButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          setActiveTab(button.dataset.tab || "preview");
+        });
+      });
+
       toggleAdvanced.addEventListener("click", () => {
-        const hidden = advancedFields.hasAttribute("hidden");
-        if (hidden) {
-          advancedFields.removeAttribute("hidden");
-          toggleAdvanced.textContent = "收起精确字段";
-        } else {
-          advancedFields.setAttribute("hidden", "hidden");
-          toggleAdvanced.textContent = "补精确字段";
-        }
-        saveDraftState();
+        setActiveTab("fields");
       });
 
       chatInput.addEventListener("input", syncParsedPreview);
@@ -2286,10 +2363,7 @@
             <div class="status-heading">还不能开始</div>
             <div class="status-subline">还缺：${missing.join("、")}。</div>
           `);
-          if (advancedFields.hasAttribute("hidden")) {
-            advancedFields.removeAttribute("hidden");
-            toggleAdvanced.textContent = "收起精确字段";
-          }
+          setActiveTab("fields");
           submitButton.disabled = false;
           return;
         }
@@ -2335,6 +2409,7 @@
           renderStatus(storedRequest.snapshot);
           return;
         }
+        setActiveTab(currentTab || "preview", { persist: false });
         renderEmptyState("开始新的请求后，这里会显示当前进度。");
       }
 

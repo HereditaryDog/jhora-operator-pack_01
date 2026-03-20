@@ -7,6 +7,17 @@ This repository now follows a simple release rule:
 - every releasable update must bump `VERSION`
 - every releasable update must add a matching changelog entry
 
+## 1.1.4 - 2026-03-20
+
+### Fixed
+- Added explicit handling for external gateway and tunnel interception so `HTTP 511` no longer looks like an internal generation failure.
+- Added version headers and client-side version drift warnings so stale deployed pages are visible instead of silently serving old UI.
+- Tightened location parsing further to strip leading separators like `/安宁`.
+
+### Changed
+- Refactored the main portal into a chat composer plus GUI work tabs for recognized fields, precise fields, and generation progress.
+- Reworked narrow-screen actions so the primary submit action, utility buttons, and work tabs no longer crowd each other.
+
 ## 1.1.3 - 2026-03-20
 
 ### Fixed
