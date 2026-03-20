@@ -1953,7 +1953,7 @@
       const fieldReportLanguage = document.getElementById("field-report-language");
       const tabButtons = Array.from(document.querySelectorAll("[data-tab]"));
       const tabPanels = Array.from(document.querySelectorAll("[data-panel]"));
-      const APP_VERSION = "v1.1.8";
+      const APP_VERSION = "v1.1.9";
       const API_FETCH_TIMEOUT_MS = 15000;
       const STORAGE_PREFIX = "jhora-web";
       const STORAGE_KEYS = {
@@ -2020,7 +2020,7 @@
 
       function readStorage(key, fallback = null) {
         try {
-          const raw = window.localStorage.getItem(key);
+          const raw = window.sessionStorage.getItem(key);
           if (!raw) return fallback;
           return JSON.parse(raw);
         } catch (error) {
@@ -2030,17 +2030,25 @@
 
       function writeStorage(key, value) {
         try {
-          window.localStorage.setItem(key, JSON.stringify(value));
+          window.sessionStorage.setItem(key, JSON.stringify(value));
         } catch (error) {
-          console.warn("localStorage write skipped", error);
+          console.warn("sessionStorage write skipped", error);
         }
       }
 
       function removeStorage(key) {
         try {
-          window.localStorage.removeItem(key);
+          window.sessionStorage.removeItem(key);
         } catch (error) {
-          console.warn("localStorage remove skipped", error);
+          console.warn("sessionStorage remove skipped", error);
+        }
+      }
+
+      function clearLegacyLocalStorage() {
+        try {
+          Object.values(STORAGE_KEYS).forEach((key) => window.localStorage.removeItem(key));
+        } catch (error) {
+          console.warn("legacy localStorage cleanup skipped", error);
         }
       }
 
@@ -2090,19 +2098,9 @@
 
       function serializeDraft() {
         return {
-          chat_input: chatInput.value,
-          name: fieldName.value,
-          gender: fieldGender.value,
-          birth_date: fieldBirthDate.value,
-          birth_time: fieldBirthTime.value,
           timezone: fieldTimezone.value,
-          location: fieldLocation.value,
-          priority: fieldPriority.value,
           report_language: fieldReportLanguage.value,
           active_tab: currentTab,
-          manual_fields: Object.fromEntries(
-            managedFields.map((field) => [field.id, field.dataset.manual === "1"])
-          ),
         };
       }
 
@@ -2110,23 +2108,34 @@
         writeStorage(STORAGE_KEYS.draft, serializeDraft());
       }
 
+      function resetDraftInputs() {
+        chatInput.value = "";
+        fieldName.value = "";
+        fieldGender.value = "";
+        fieldBirthDate.value = "";
+        fieldBirthTime.value = "";
+        fieldLocation.value = "";
+        fieldPriority.value = "完整分析";
+        managedFields.forEach((field) => {
+          field.dataset.manual = "";
+        });
+      }
+
+      function clearDraftState({ resetInputs = false } = {}) {
+        removeStorage(STORAGE_KEYS.draft);
+        if (resetInputs) {
+          resetDraftInputs();
+        }
+      }
+
       function loadDraftState() {
         const draft = readStorage(STORAGE_KEYS.draft, {});
-        chatInput.value = draft.chat_input || "";
-        fieldName.value = draft.name || "";
-        fieldGender.value = draft.gender || "";
-        fieldBirthDate.value = draft.birth_date || "";
-        fieldBirthTime.value = draft.birth_time || "";
         fieldTimezone.value = draft.timezone || fieldTimezone.value || "8";
-        fieldLocation.value = draft.location || "";
-        fieldPriority.value = draft.priority || fieldPriority.value || "完整分析";
         fieldReportLanguage.value = draft.report_language || fieldReportLanguage.value || "auto";
-
-        managedFields.forEach((field) => {
-          field.dataset.manual = draft.manual_fields?.[field.id] ? "1" : "";
-        });
-
-        setActiveTab(draft.active_tab || (draft.advanced_open ? "fields" : "preview"), { persist: false });
+        setActiveTab(draft.active_tab || "preview", { persist: false });
+        if (draft.chat_input || draft.name || draft.gender || draft.birth_date || draft.birth_time || draft.location || draft.priority) {
+          clearDraftState();
+        }
       }
 
       function saveRequestState(snapshot) {
@@ -2140,13 +2149,46 @@
       }
 
       function loadRequestState() {
-        return readStorage(STORAGE_KEYS.request, null);
+        const stored = readStorage(STORAGE_KEYS.request, null);
+        if (!stored?.request_id || !stored?.snapshot) return null;
+        const savedAt = Date.parse(stored.saved_at || "");
+        if (Number.isNaN(savedAt)) return stored;
+        const ageMs = Date.now() - savedAt;
+        const status = stored.snapshot?.status || "";
+        const ttlMs = status === "completed" ? 2 * 60 * 60 * 1000 : 6 * 60 * 60 * 1000;
+        if (ageMs > ttlMs) {
+          removeStorage(STORAGE_KEYS.request);
+          return null;
+        }
+        return stored;
+      }
+
+      function resetProgressRuntime() {
+        livePhaseState = null;
+        phaseModeObserved = "";
+        currentEtaSeconds = null;
+        targetProgress = 0;
+        visualProgress = 0;
+        if (progressAnimFrame) {
+          cancelAnimationFrame(progressAnimFrame);
+          progressAnimFrame = null;
+        }
+        if (etaTimer) {
+          clearInterval(etaTimer);
+          etaTimer = null;
+        }
+        progressFill.style.transform = "scaleX(0)";
+        progressSpark.style.left = "0%";
+        progressValue.textContent = "0%";
+        progressLabel.textContent = "等待开始";
+        progressEtaValue.textContent = "--:--";
       }
 
       function clearRequestState() {
         latestSnapshot = null;
         currentRequestId = "";
         removeStorage(STORAGE_KEYS.request);
+        resetProgressRuntime();
       }
 
       function setActiveTab(tabName, { persist = true } = {}) {
@@ -2336,7 +2378,7 @@
       }
 
       function renderEmptyState(message) {
-        setProgress({ status: "idle" });
+        resetProgressRuntime();
         setStatusHtml(`
           <div class="status-meta">${message}</div>
         `);
@@ -2645,6 +2687,10 @@
           volume_1: "正在生成第一部分",
           volume_2: "正在生成第二部分",
           volume_3: "正在生成第三部分",
+          volume_4: "正在生成第四部分",
+          volume_5: "正在生成第五部分",
+          volume_6: "正在生成第六部分",
+          volume_7: "正在生成第七部分",
           follow_up: "正在整理补充答复",
         };
         const checkText = snapshot.quality_gate_score
@@ -2688,9 +2734,10 @@
         } catch (error) {
           const reason = error?.name === "AbortError" ? "auth_unavailable" : (error.message || "auth_unavailable");
           authState.textContent = explainError(reason);
-          loginPanel.classList.add("hidden");
+          loginPanel.classList.remove("hidden");
           appShell.classList.add("hidden");
           logoutButton.classList.add("hidden");
+          loginError.textContent = explainError(reason);
           setVersionBadge(APP_VERSION);
           return {
             authenticated: false,
@@ -2813,7 +2860,8 @@
           clearInterval(pollTimer);
           pollTimer = null;
         }
-        currentRequestId = "";
+        clearRequestState();
+        clearDraftState({ resetInputs: true });
         renderEmptyState("开始新的请求后，这里会显示当前进度。");
         await ensureAuthenticated();
       });
@@ -2847,6 +2895,7 @@
           if (!response.ok || !result.ok) {
             throw new Error(result.error || `submit_http_${response.status}`);
           }
+          clearRequestState();
           currentRequestId = result.request_id;
           saveDraftState();
           renderStatus({
@@ -2866,6 +2915,7 @@
       });
 
       function restoreSessionState() {
+        resetDraftInputs();
         loadDraftState();
         syncParsedPreview();
         const storedRequest = loadRequestState();
@@ -2879,6 +2929,7 @@
       }
 
       setVersionBadge(APP_VERSION);
+      clearLegacyLocalStorage();
       restoreSessionState();
       ensureAuthenticated().then((payload) => {
         if (payload.degraded) {

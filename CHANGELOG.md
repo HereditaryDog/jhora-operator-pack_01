@@ -18,6 +18,16 @@ This repository now follows a simple release rule:
 - Raised the quality gate to validate all seven volumes, detailed Dasha/Antardasha date windows, and relationship timing nodes.
 - Updated the reader contract so relationship timing, partner encounter windows, and seven-volume structure are explicit hard requirements.
 
+## 1.1.9 - 2026-03-21
+
+### Fixed
+- Stopped restoring sensitive draft content into the chat box on page load; request and draft state now stay in session storage instead of persisting across browser restarts.
+- Reset request runtime state before each new submission so old progress bars and ETA values no longer bleed into the next request.
+- Changed degraded auth bootstrap behavior so the login panel remains visible when `/api/me` is intercepted or unavailable instead of leaving the page stuck on the opening state.
+
+### Changed
+- Extended progress copy for volume 4-7 in the main portal status card.
+
 ## 1.1.7 - 2026-03-21
 
 ### Fixed
