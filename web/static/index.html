@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400&family=Noto+Sans+SC:wght@200;300;400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -31,8 +31,8 @@
         overflow: hidden;
         background: #010208;
         color: #fff;
-        font-family: "Space Grotesk", "Noto Sans SC", sans-serif;
-        font-weight: 300;
+        font-family: "Manrope", "Noto Sans SC", sans-serif;
+        font-weight: 400;
         -webkit-tap-highlight-color: transparent;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -136,32 +136,30 @@
       }
 
       .app-stack {
-        width: min(90vw, 520px);
+        width: min(92vw, 560px);
         display: grid;
-        gap: 10px;
+        gap: 14px;
         pointer-events: none;
       }
 
       .glass {
         position: relative;
         pointer-events: auto;
-        background: rgba(9, 11, 22, 0.42);
-        backdrop-filter: blur(52px) saturate(1.15) brightness(1.08);
-        -webkit-backdrop-filter: blur(52px) saturate(1.15) brightness(1.08);
+        background: rgba(8, 10, 22, 0.54);
+        backdrop-filter: blur(44px) saturate(1.08) brightness(1.05);
+        -webkit-backdrop-filter: blur(44px) saturate(1.08) brightness(1.05);
         border: none;
-        border-radius: 28px;
+        border-radius: 30px;
         box-shadow:
-          0 0 0 1px rgba(255, 255, 255, 0.14),
-          0 0 0 2px rgba(255, 255, 255, 0.05),
-          inset 0 2px 0 rgba(255, 255, 255, 0.26),
-          inset 0 1px 7px rgba(255, 255, 255, 0.11),
-          inset 0 -1px 0 rgba(255, 255, 255, 0.09),
-          inset 2px 0 0 rgba(255, 255, 255, 0.09),
-          inset -2px 0 0 rgba(255, 255, 255, 0.07),
-          0 16px 44px rgba(0, 0, 0, 0.66),
-          0 40px 120px rgba(0, 0, 0, 0.58),
-          0 0 34px rgba(255, 255, 255, 0.11),
-          0 0 120px rgba(255, 255, 255, 0.022);
+          0 0 0 1px rgba(255, 255, 255, 0.18),
+          0 0 0 2px rgba(255, 255, 255, 0.06),
+          inset 0 2px 0 rgba(255, 255, 255, 0.24),
+          inset 0 1px 10px rgba(255, 255, 255, 0.08),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+          0 18px 48px rgba(0, 0, 0, 0.62),
+          0 48px 140px rgba(0, 0, 0, 0.54),
+          0 0 42px rgba(255, 255, 255, 0.12),
+          0 0 120px rgba(255, 255, 255, 0.028);
         overflow: hidden;
       }
 
@@ -210,9 +208,9 @@
       }
 
       .main-glass {
-        width: min(100%, 430px);
+        width: min(100%, 492px);
         margin: 0 auto;
-        padding: 28px 24px 18px;
+        padding: 38px 32px 26px;
       }
 
       .dock-grid {
@@ -229,50 +227,53 @@
       }
 
       .brandline {
-        margin-bottom: 10px;
-        color: rgba(255, 255, 255, 0.42);
+        margin-bottom: 16px;
+        color: rgba(255, 255, 255, 0.54);
         font-size: 0.68rem;
-        letter-spacing: 0.2em;
+        letter-spacing: 0.22em;
         text-transform: uppercase;
       }
 
       .welcome-text {
-        color: rgba(255, 255, 255, 0.94);
-        font-size: clamp(0.94rem, 1.3vw, 1.02rem);
-        line-height: 1.55;
-        margin-bottom: 10px;
-        letter-spacing: 0.2px;
-        text-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.98);
+        font-family: "Noto Serif SC", "Noto Sans SC", serif;
+        font-weight: 600;
+        font-size: clamp(1.18rem, 2vw, 1.44rem);
+        line-height: 1.58;
+        margin-bottom: 14px;
+        letter-spacing: 0.015em;
+        text-wrap: balance;
       }
 
       .welcome-subtext {
-        margin: 0 0 14px;
-        color: rgba(255, 255, 255, 0.44);
-        font-size: 0.72rem;
-        line-height: 1.66;
-        letter-spacing: 0.08px;
+        margin: 0 0 22px;
+        color: rgba(255, 255, 255, 0.68);
+        font-size: 0.86rem;
+        line-height: 1.78;
+        letter-spacing: 0.01em;
       }
 
       .auth-state {
-        margin-bottom: 14px;
-        color: rgba(255, 255, 255, 0.52);
-        font-size: 0.72rem;
-        line-height: 1.55;
+        margin-bottom: 20px;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 0.84rem;
+        line-height: 1.6;
+        min-height: 1.6em;
       }
 
       .auth-panel,
       .request-shell {
         display: grid;
-        gap: 12px;
+        gap: 16px;
       }
 
       .auth-panel label,
       .field label {
         display: grid;
-        gap: 7px;
-        color: rgba(255, 255, 255, 0.62);
-        font-size: 0.74rem;
-        line-height: 1.5;
+        gap: 10px;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.8rem;
+        line-height: 1.55;
       }
 
       input,
@@ -287,11 +288,12 @@
       select,
       textarea {
         width: 100%;
-        border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        background: rgba(255, 255, 255, 0.045);
-        padding: 12px 14px;
-        color: rgba(255, 255, 255, 0.96);
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.075);
+        padding: 14px 16px;
+        color: rgba(255, 255, 255, 0.98);
+        font-size: 0.95rem;
         outline: none;
         user-select: text;
         -webkit-user-select: text;
@@ -301,14 +303,14 @@
       input:focus,
       select:focus,
       textarea:focus {
-        border-color: rgba(255, 255, 255, 0.13);
-        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.03);
-        background: rgba(255, 255, 255, 0.048);
+        border-color: rgba(255, 255, 255, 0.22);
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.08);
       }
 
       input::placeholder,
       textarea::placeholder {
-        color: rgba(255, 255, 255, 0.34);
+        color: rgba(255, 255, 255, 0.5);
       }
 
       select {
@@ -316,30 +318,30 @@
       }
 
       .chat-input {
-        min-height: 84px;
+        min-height: 124px;
         resize: none;
-        line-height: 1.68;
-        font-size: 0.8rem;
-        letter-spacing: 0.12px;
+        line-height: 1.82;
+        font-size: 1rem;
+        letter-spacing: 0.012em;
       }
 
       .controls {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 18px;
         align-items: center;
         justify-content: space-between;
       }
 
       .primary-flow {
         display: grid;
-        gap: 10px;
+        gap: 18px;
       }
 
       .control-row {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 12px;
         align-items: center;
       }
 
@@ -347,24 +349,24 @@
       .ghost-button,
       .primary-button {
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        background: rgba(255, 255, 255, 0.035);
-        color: rgba(255, 255, 255, 0.74);
-        padding: 9px 14px;
-        font-size: 0.74rem;
-        letter-spacing: 0.18px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.045);
+        color: rgba(255, 255, 255, 0.9);
+        padding: 10px 18px;
+        font-size: 0.8rem;
+        letter-spacing: 0.03em;
       }
 
       .primary-button {
         border: none;
         background: rgba(255, 255, 255, 0.92);
         color: rgba(0, 0, 0, 0.82);
-        font-weight: 400;
+        font-weight: 600;
         cursor: pointer;
         transition: background 0.2s, transform 0.16s;
         touch-action: manipulation;
-        padding: 8px 16px;
-        min-width: 74px;
+        padding: 12px 22px;
+        min-width: 104px;
       }
 
       .primary-button:hover {
@@ -384,17 +386,17 @@
       .ghost-button {
         cursor: pointer;
         touch-action: manipulation;
-        padding: 6px 10px;
-        font-size: 0.68rem;
-        color: rgba(255, 255, 255, 0.62);
+        padding: 10px 16px;
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.8);
         background: rgba(255, 255, 255, 0.03);
-        border-color: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.1);
       }
 
       .inline-note,
       .status-meta {
-        color: rgba(255, 255, 255, 0.48);
-        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.76);
+        font-size: 0.84rem;
         line-height: 1.72;
       }
 
@@ -402,26 +404,44 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 12px;
-        margin-top: 8px;
+        gap: 18px;
+        margin-top: 12px;
       }
 
       .composer-hint {
-        color: rgba(255, 255, 255, 0.4);
-        font-size: 0.68rem;
-        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.58);
+        font-size: 0.78rem;
+        line-height: 1.7;
+        max-width: 312px;
       }
 
       .parsed-preview {
-        border-radius: 14px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        background: rgba(255, 255, 255, 0.032);
-        padding: 10px 12px;
-        color: rgba(255, 255, 255, 0.7);
-        font-size: 0.72rem;
-        line-height: 1.58;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.045);
+        padding: 16px 18px;
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 0.84rem;
+        line-height: 1.68;
         display: grid;
-        gap: 4px;
+        gap: 10px;
+      }
+
+      .preview-row {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+      }
+
+      .preview-key {
+        color: rgba(255, 255, 255, 0.56);
+        letter-spacing: 0.04em;
+      }
+
+      .preview-value {
+        color: rgba(255, 255, 255, 0.96);
+        word-break: break-word;
       }
 
       .parsed-preview.is-empty {
@@ -430,7 +450,7 @@
 
       .advanced-fields {
         display: grid;
-        gap: 12px;
+        gap: 16px;
       }
 
       .advanced-fields[hidden] {
@@ -440,7 +460,7 @@
       .field-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+        gap: 16px;
       }
 
       .status-pill {
@@ -449,29 +469,29 @@
         gap: 8px;
         width: fit-content;
         border-radius: 999px;
-        padding: 7px 11px;
+        padding: 8px 14px;
         font-size: 0.72rem;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.88);
+        color: rgba(255, 255, 255, 0.92);
         background: rgba(255, 255, 255, 0.08);
       }
 
       .status-card {
         display: grid;
-        gap: 10px;
+        gap: 12px;
       }
 
       .progress-shell {
         display: grid;
-        gap: 8px;
-        padding-top: 2px;
+        gap: 12px;
+        padding-top: 8px;
       }
 
       .progress-track {
         position: relative;
         width: 100%;
-        height: 4px;
+        height: 6px;
         border-radius: 999px;
         overflow: hidden;
         background: rgba(255, 255, 255, 0.08);
@@ -496,22 +516,22 @@
       .progress-meta {
         display: flex;
         justify-content: space-between;
-        gap: 12px;
+        gap: 18px;
         align-items: center;
-        color: rgba(255, 255, 255, 0.46);
-        font-size: 0.68rem;
+        color: rgba(255, 255, 255, 0.66);
+        font-size: 0.8rem;
         line-height: 1.6;
       }
 
       .progress-meta strong {
-        color: rgba(255, 255, 255, 0.82);
-        font-weight: 400;
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 600;
       }
 
       .compact-status {
         display: grid;
-        gap: 4px;
-        min-height: 34px;
+        gap: 10px;
+        min-height: 62px;
       }
 
       .dock-title {
@@ -524,21 +544,39 @@
 
       .mono {
         font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-        font-size: 0.72rem;
-        color: rgba(255, 255, 255, 0.76);
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.9);
         word-break: break-all;
       }
 
       .links {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: 14px;
       }
 
       .links a {
-        color: rgba(255, 255, 255, 0.88);
+        color: rgba(255, 255, 255, 0.98);
         text-decoration: none;
-        font-size: 0.7rem;
+        font-size: 0.8rem;
+        padding-bottom: 1px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      }
+
+      .links a:hover {
+        border-bottom-color: rgba(255, 255, 255, 0.42);
+      }
+
+      .version-badge {
+        position: fixed;
+        right: calc(env(safe-area-inset-right, 0px) + 18px);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+        z-index: 4;
+        color: rgba(255, 255, 255, 0.56);
+        font-size: 0.74rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        pointer-events: none;
       }
 
       .request-list {
@@ -588,8 +626,18 @@
         }
 
         .main-glass {
-          width: min(100%, 420px);
-          padding: 24px 20px 18px;
+          width: min(100%, 430px);
+          padding: 28px 22px 22px;
+        }
+
+        .composer-meta,
+        .controls {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .composer-hint {
+          max-width: none;
         }
       }
 
@@ -616,7 +664,7 @@
             <div class="brandline">Desire As Oracle | Web Portal</div>
             <div class="welcome-text">把出生信息和你现在最想先看清的那件事放进来。</div>
             <div class="welcome-subtext">
-              默认直接走正式占星流水线。质量门通过后才会生成最终 <span class="mono">docx</span>。
+              默认直接进入正式占星流水线。只有质量门通过，才会生成最终 <span class="mono">docx</span>。
             </div>
             <div id="auth-state" class="auth-state">正在确认入口状态…</div>
 
@@ -637,7 +685,7 @@
                   <textarea
                     id="chat-input"
                     class="chat-input"
-                    placeholder="写下姓名、性别、出生年月日、准确出生时间、出生地，以及你此刻最想先看清的问题。"
+                    placeholder="写下姓名、性别、出生日期、准确出生时间、出生地，以及你此刻最想先看清的问题。"
                   ></textarea>
 
                   <div id="parsed-preview" class="parsed-preview">
@@ -736,6 +784,8 @@
         </section>
       </div>
     </div>
+
+    <div id="version-badge" class="version-badge">v1.1.1</div>
 
     <canvas id="orb"></canvas>
     <div id="bh"></div>
@@ -1557,6 +1607,7 @@
       const progressFill = document.getElementById("progress-fill");
       const progressLabel = document.getElementById("progress-label");
       const progressValue = document.getElementById("progress-value");
+      const versionBadge = document.getElementById("version-badge");
 
       const fieldName = document.getElementById("field-name");
       const fieldGender = document.getElementById("field-gender");
@@ -1566,8 +1617,16 @@
       const fieldLocation = document.getElementById("field-location");
       const fieldPriority = document.getElementById("field-priority");
       const fieldReportLanguage = document.getElementById("field-report-language");
+      const APP_VERSION = "v1.1.1";
+      const STORAGE_PREFIX = "jhora-web";
+      const STORAGE_KEYS = {
+        draft: `${STORAGE_PREFIX}:draft`,
+        request: `${STORAGE_PREFIX}:request`,
+        advanced: `${STORAGE_PREFIX}:advanced`,
+      };
 
       let currentRequestId = "";
+      let latestSnapshot = null;
       let pollTimer = null;
       let syncingParsedFields = false;
 
@@ -1582,6 +1641,108 @@
         field.addEventListener("input", markFieldManual);
         field.addEventListener("change", markFieldManual);
       });
+
+      function getVersionLabel(payloadVersion) {
+        const value = String(payloadVersion || APP_VERSION || "").trim();
+        if (!value) return "v0.0.0";
+        return value.startsWith("v") ? value : `v${value}`;
+      }
+
+      function setVersionBadge(version) {
+        versionBadge.textContent = getVersionLabel(version);
+      }
+
+      function readStorage(key, fallback = null) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch (error) {
+          return fallback;
+        }
+      }
+
+      function writeStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (error) {
+          console.warn("localStorage write skipped", error);
+        }
+      }
+
+      function removeStorage(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (error) {
+          console.warn("localStorage remove skipped", error);
+        }
+      }
+
+      function serializeDraft() {
+        return {
+          chat_input: chatInput.value,
+          name: fieldName.value,
+          gender: fieldGender.value,
+          birth_date: fieldBirthDate.value,
+          birth_time: fieldBirthTime.value,
+          timezone: fieldTimezone.value,
+          location: fieldLocation.value,
+          priority: fieldPriority.value,
+          report_language: fieldReportLanguage.value,
+          advanced_open: !advancedFields.hasAttribute("hidden"),
+          manual_fields: Object.fromEntries(
+            managedFields.map((field) => [field.id, field.dataset.manual === "1"])
+          ),
+        };
+      }
+
+      function saveDraftState() {
+        writeStorage(STORAGE_KEYS.draft, serializeDraft());
+      }
+
+      function loadDraftState() {
+        const draft = readStorage(STORAGE_KEYS.draft, {});
+        chatInput.value = draft.chat_input || "";
+        fieldName.value = draft.name || "";
+        fieldGender.value = draft.gender || "";
+        fieldBirthDate.value = draft.birth_date || "";
+        fieldBirthTime.value = draft.birth_time || "";
+        fieldTimezone.value = draft.timezone || fieldTimezone.value || "8";
+        fieldLocation.value = draft.location || "";
+        fieldPriority.value = draft.priority || fieldPriority.value || "完整分析";
+        fieldReportLanguage.value = draft.report_language || fieldReportLanguage.value || "auto";
+
+        managedFields.forEach((field) => {
+          field.dataset.manual = draft.manual_fields?.[field.id] ? "1" : "";
+        });
+
+        if (draft.advanced_open) {
+          advancedFields.removeAttribute("hidden");
+          toggleAdvanced.textContent = "收起精确字段";
+        } else {
+          advancedFields.setAttribute("hidden", "hidden");
+          toggleAdvanced.textContent = "补精确字段";
+        }
+      }
+
+      function saveRequestState(snapshot) {
+        if (!snapshot?.request_id) return;
+        writeStorage(STORAGE_KEYS.request, {
+          request_id: snapshot.request_id,
+          snapshot,
+          saved_at: new Date().toISOString(),
+        });
+      }
+
+      function loadRequestState() {
+        return readStorage(STORAGE_KEYS.request, null);
+      }
+
+      function clearRequestState() {
+        latestSnapshot = null;
+        currentRequestId = "";
+        removeStorage(STORAGE_KEYS.request);
+      }
 
       function syncFieldValue(field, value) {
         if (!field) return;
@@ -1799,7 +1960,17 @@
         const { parsed, preview } = parsePrompt(chatInput.value);
         const recognized = [parsed.name, parsed.gender, parsed.birth_date, parsed.birth_time, parsed.location_name].filter(Boolean);
         parsedPreview.classList.toggle("is-empty", recognized.length === 0);
-        parsedPreview.innerHTML = preview.map((line) => `<div>${line}</div>`).join("");
+        parsedPreview.innerHTML = preview
+          .map((line) => {
+            const [key, ...rest] = line.split("：");
+            return `
+              <div class="preview-row">
+                <div class="preview-key">${key}</div>
+                <div class="preview-value">${rest.join("：")}</div>
+              </div>
+            `;
+          })
+          .join("");
         syncingParsedFields = true;
         syncFieldValue(fieldName, parsed.name);
         syncFieldValue(fieldGender, parsed.gender);
@@ -1808,6 +1979,7 @@
         syncFieldValue(fieldLocation, parsed.location_name);
         syncFieldValue(fieldPriority, parsed.priority || "完整分析");
         syncingParsedFields = false;
+        saveDraftState();
       }
 
       function explainError(raw) {
@@ -1854,6 +2026,8 @@
       }
 
       function renderStatus(snapshot) {
+        latestSnapshot = snapshot;
+        saveRequestState(snapshot);
         setProgress(snapshot);
         const status = snapshot.status || "unknown";
         const reading = snapshot.reading_state || {};
@@ -1884,6 +2058,7 @@
       async function ensureAuthenticated() {
         const response = await fetch("/api/me", { cache: "no-store" });
         const payload = await response.json();
+        setVersionBadge(payload.version);
         setAuthedUi(Boolean(payload.authenticated), Boolean(payload.auth_enabled));
         return payload;
       }
@@ -1916,6 +2091,19 @@
         }
       }
 
+      function startPolling(requestId) {
+        if (!requestId) return;
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+        pollTimer = setInterval(() => {
+          fetchStatus(requestId).catch((error) => {
+            setStatusHtml(`<div class="status-pill">error</div><div class="status-meta">${explainError(error.message)}</div>`);
+          });
+        }, 4000);
+      }
+
       toggleAdvanced.addEventListener("click", () => {
         const hidden = advancedFields.hasAttribute("hidden");
         if (hidden) {
@@ -1923,11 +2111,19 @@
           toggleAdvanced.textContent = "收起精确字段";
         } else {
           advancedFields.setAttribute("hidden", "hidden");
-          toggleAdvanced.textContent = "展开精确字段";
+          toggleAdvanced.textContent = "补精确字段";
         }
+        saveDraftState();
       });
 
       chatInput.addEventListener("input", syncParsedPreview);
+      fieldTimezone.addEventListener("input", saveDraftState);
+      fieldReportLanguage.addEventListener("change", saveDraftState);
+      fieldReportLanguage.addEventListener("input", saveDraftState);
+      managedFields.forEach((field) => {
+        field.addEventListener("input", saveDraftState);
+        field.addEventListener("change", saveDraftState);
+      });
 
       loginButton.addEventListener("click", async () => {
         loginButton.disabled = true;
@@ -1945,7 +2141,17 @@
           loginPassword.value = "";
           await ensureAuthenticated();
           await refreshList();
-          renderEmptyState("提交后这里会显示阶段变化和最终下载入口。");
+          const storedRequest = loadRequestState();
+          if (storedRequest?.snapshot) {
+            renderStatus(storedRequest.snapshot);
+            currentRequestId = storedRequest.request_id || "";
+            if (currentRequestId) {
+              startPolling(currentRequestId);
+              await fetchStatus(currentRequestId);
+            }
+          } else {
+            renderEmptyState("提交后这里会显示阶段变化和最终下载入口。");
+          }
         } catch (error) {
           loginError.textContent = `登录失败：${error.message}`;
         } finally {
@@ -1996,18 +2202,14 @@
             throw new Error(result.error || `submit_http_${response.status}`);
           }
           currentRequestId = result.request_id;
+          saveDraftState();
           renderStatus({
             request_id: currentRequestId,
             status: "queued",
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
           });
-          if (pollTimer) clearInterval(pollTimer);
-          pollTimer = setInterval(() => {
-            fetchStatus(currentRequestId).catch((error) => {
-              setStatusHtml(`<div class="status-pill">error</div><div class="status-meta">${explainError(error.message)}</div>`);
-            });
-          }, 4000);
+          startPolling(currentRequestId);
           await fetchStatus(currentRequestId);
           await refreshList();
         } catch (error) {
@@ -2017,11 +2219,30 @@
         }
       });
 
-      syncParsedPreview();
-      renderEmptyState("入口打开后，这里会开始显示当前进度。");
+      function restoreSessionState() {
+        loadDraftState();
+        syncParsedPreview();
+        const storedRequest = loadRequestState();
+        if (storedRequest?.snapshot) {
+          currentRequestId = storedRequest.request_id || "";
+          renderStatus(storedRequest.snapshot);
+          return;
+        }
+        renderEmptyState("入口打开后，这里会开始显示当前进度。");
+      }
+
+      setVersionBadge(APP_VERSION);
+      restoreSessionState();
       ensureAuthenticated().then((payload) => {
         if (payload.authenticated || !payload.auth_enabled) {
-          refreshList();
+          if (currentRequestId) {
+            startPolling(currentRequestId);
+            fetchStatus(currentRequestId).catch((error) => {
+              setStatusHtml(`<div class="status-pill">error</div><div class="status-meta">${explainError(error.message)}</div>`);
+            });
+          } else {
+            refreshList();
+          }
         }
       });
     </script>

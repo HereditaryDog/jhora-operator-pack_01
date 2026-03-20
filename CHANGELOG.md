@@ -7,6 +7,17 @@ This repository now follows a simple release rule:
 - every releasable update must bump `VERSION`
 - every releasable update must add a matching changelog entry
 
+## 1.1.1 - 2026-03-20
+
+### Added
+- Persistent browser-side request recovery for the web portal, including refresh-safe request status, progress, and final report download links.
+- Fixed bottom-right version badge sourced from the project version.
+
+### Changed
+- Refined the main web portal typography, spacing, contrast, and visual hierarchy to improve readability and reduce cramped controls.
+- Upgraded parsed preview and status presentation so key fields and request state are easier to scan.
+- `/api/health` and `/api/me` now expose the current app version for frontend display.
+
 ## 1.1.0 - 2026-03-20
 
 ### Added

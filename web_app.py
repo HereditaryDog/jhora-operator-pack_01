@@ -29,10 +29,17 @@ DEFAULT_ENV_FILE = PROJECT_ROOT / ".env.local"
 STATIC_ROOT = PROJECT_ROOT / "web" / "static"
 DEFAULT_OUT_ROOT = PROJECT_ROOT / "out" / "web_app" / "requests"
 CITY_INDEX = load_city_index()
+VERSION_FILE = PROJECT_ROOT / "VERSION"
 
 
 def now_iso() -> str:
     return datetime.now().astimezone().isoformat()
+
+
+def load_project_version() -> str:
+    if VERSION_FILE.exists():
+        return VERSION_FILE.read_text(encoding="utf-8").strip() or "0.0.0"
+    return "0.0.0"
 
 
 def parse_env_file(path: Path) -> dict[str, str]:
@@ -76,6 +83,7 @@ class WebConfig:
     session_cookie_name: str
     session_ttl_seconds: int
     session_secure_cookie: bool
+    app_version: str
 
     @property
     def public_url(self) -> str:
@@ -117,6 +125,7 @@ def load_web_config(*, env: dict[str, str] | None = None, env_file_path: str | N
         session_cookie_name=session_cookie_name,
         session_ttl_seconds=max(300, session_ttl_seconds),
         session_secure_cookie=session_secure_cookie,
+        app_version=load_project_version(),
     )
 
 
@@ -430,6 +439,7 @@ class WebHandler(BaseHTTPRequestHandler):
             self.respond_json(
                 {
                     "status": "ok",
+                    "version": self.app.config.app_version,
                     "title": self.app.config.title,
                     "public_url": self.app.config.public_url,
                     "out_root": str(self.app.config.out_root),
@@ -443,6 +453,7 @@ class WebHandler(BaseHTTPRequestHandler):
                     "authenticated": self.is_authenticated(),
                     "auth_enabled": self.app.config.auth_enabled,
                     "title": self.app.config.title,
+                    "version": self.app.config.app_version,
                 }
             )
             return
