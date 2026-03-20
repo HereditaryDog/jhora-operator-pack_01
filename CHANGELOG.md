@@ -7,6 +7,14 @@ This repository now follows a simple release rule:
 - every releasable update must bump `VERSION`
 - every releasable update must add a matching changelog entry
 
+## 1.1.2 - 2026-03-20
+
+### Changed
+- Simplified the web portal copy so the main page and verification page no longer expose internal terms like pipeline or gate.
+- Improved small-width layout for action controls and buttons so they stop collapsing into a cramped row.
+- Tightened prompt parsing so appended topics like `未来三年` or `结婚时间` no longer leak into the detected location field.
+- Refined status presentation into user-facing progress language instead of raw internal phase labels.
+
 ## 1.1.1 - 2026-03-20
 
 ### Added

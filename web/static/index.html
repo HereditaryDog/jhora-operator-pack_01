@@ -326,11 +326,10 @@
       }
 
       .controls {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 18px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 16px 18px;
         align-items: center;
-        justify-content: space-between;
       }
 
       .primary-flow {
@@ -343,6 +342,14 @@
         flex-wrap: wrap;
         gap: 12px;
         align-items: center;
+      }
+
+      .control-row-secondary {
+        justify-content: flex-start;
+      }
+
+      .control-row-primary {
+        justify-content: flex-end;
       }
 
       .pill-select,
@@ -413,6 +420,19 @@
         font-size: 0.78rem;
         line-height: 1.7;
         max-width: 312px;
+      }
+
+      .status-heading {
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 0.9rem;
+        font-weight: 600;
+        line-height: 1.5;
+      }
+
+      .status-subline {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.78rem;
+        line-height: 1.65;
       }
 
       .parsed-preview {
@@ -630,14 +650,40 @@
           padding: 28px 22px 22px;
         }
 
-        .composer-meta,
-        .controls {
+        .composer-meta {
           flex-direction: column;
           align-items: stretch;
         }
 
+        .controls {
+          grid-template-columns: 1fr;
+        }
+
         .composer-hint {
           max-width: none;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .controls {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .control-row,
+        .control-row-secondary,
+        .control-row-primary {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .primary-button,
+        .ghost-button {
+          min-width: 0;
+        }
+
+        .composer-meta {
+          align-items: stretch;
         }
       }
 
@@ -664,14 +710,14 @@
             <div class="brandline">Desire As Oracle | Web Portal</div>
             <div class="welcome-text">把出生信息和你现在最想先看清的那件事放进来。</div>
             <div class="welcome-subtext">
-              默认直接进入正式占星流水线。只有质量门通过，才会生成最终 <span class="mono">docx</span>。
+              信息齐全后会直接生成正式报告。完成后可以下载 <span class="mono">docx</span> 文档。
             </div>
-            <div id="auth-state" class="auth-state">正在确认入口状态…</div>
+            <div id="auth-state" class="auth-state">正在确认访问状态…</div>
 
             <section id="login-panel" class="auth-panel hidden">
               <label>
-                入口密码
-                <input id="login-password" type="password" placeholder="输入入口密码，继续往下走" autocomplete="current-password" />
+                访问密码
+                <input id="login-password" type="password" placeholder="输入访问密码" autocomplete="current-password" />
               </label>
               <div class="controls">
                 <div id="login-error" class="inline-note"></div>
@@ -693,8 +739,8 @@
                   </div>
 
                   <div class="composer-meta">
-                    <div class="composer-hint">姓名、性别、出生日期、出生时间、出生地，再补一句你此刻最想先看清什么。</div>
-                    <button id="submit-button" class="primary-button" type="submit">进入</button>
+                    <div class="composer-hint">把基本出生信息写清，再补一句你现在最想先看清什么。</div>
+                    <button id="submit-button" class="primary-button" type="submit">开始</button>
                   </div>
 
                   <section id="advanced-fields" class="advanced-fields hidden">
@@ -757,10 +803,10 @@
                   </section>
 
                   <div class="controls">
-                    <div class="control-row">
+                    <div class="control-row control-row-secondary">
                       <button id="toggle-advanced" class="ghost-button" type="button">补精确字段</button>
                     </div>
-                    <div class="control-row">
+                    <div class="control-row control-row-primary">
                       <button id="logout-button" class="ghost-button" type="button">退出</button>
                     </div>
                   </div>
@@ -771,11 +817,11 @@
                     <div id="progress-fill" class="progress-fill"></div>
                   </div>
                   <div class="progress-meta">
-                    <span id="progress-label">等待进入流水线</span>
+                    <span id="progress-label">等待开始</span>
                     <strong id="progress-value">0%</strong>
                   </div>
                   <div id="status-card" class="compact-status">
-                    <div class="status-meta">提交后这里会显示阶段变化、质量门和下载入口。</div>
+                    <div class="status-meta">提交后，这里会显示当前进度和报告下载入口。</div>
                   </div>
                 </section>
               </div>
@@ -785,7 +831,7 @@
       </div>
     </div>
 
-    <div id="version-badge" class="version-badge">v1.1.1</div>
+    <div id="version-badge" class="version-badge">v1.1.2</div>
 
     <canvas id="orb"></canvas>
     <div id="bh"></div>
@@ -1617,7 +1663,7 @@
       const fieldLocation = document.getElementById("field-location");
       const fieldPriority = document.getElementById("field-priority");
       const fieldReportLanguage = document.getElementById("field-report-language");
-      const APP_VERSION = "v1.1.1";
+      const APP_VERSION = "v1.1.2";
       const STORAGE_PREFIX = "jhora-web";
       const STORAGE_KEYS = {
         draft: `${STORAGE_PREFIX}:draft`,
@@ -1774,13 +1820,20 @@
         const progress = computeProgress(snapshot);
         const currentMode = snapshot.reading_state?.current_mode || "";
         const status = snapshot.status || "idle";
+        const phaseLabelMap = {
+          summary: "正在整理开篇综述",
+          volume_1: "正在生成第一部分",
+          volume_2: "正在生成第二部分",
+          volume_3: "正在生成第三部分",
+          follow_up: "正在整理补充答复",
+        };
         let label = "正在处理中";
-        if (status === "idle") label = "等待进入流水线";
-        if (status === "queued") label = "请求已进入队列";
-        if (status === "running") label = currentMode ? `正在生成 ${currentMode}` : "正在启动正式流水线";
-        if (status === "completed") label = "最终报告已生成";
+        if (status === "idle") label = "等待开始";
+        if (status === "queued") label = "已收到请求，正在排队";
+        if (status === "running") label = phaseLabelMap[currentMode] || "正在整理你的报告";
+        if (status === "completed") label = "正式报告已经就绪";
         if (status === "failed") {
-          label = snapshot.docx_path || snapshot.report_path ? "Gate 未通过，但草稿已生成" : "这次生成未完成";
+          label = snapshot.docx_path || snapshot.report_path ? "草稿已生成，但还没有通过最终检查" : "这次生成没有完成";
         }
         progressFill.style.width = `${progress}%`;
         progressLabel.textContent = label;
@@ -1800,19 +1853,19 @@
 
       function setAuthedUi(authenticated, authEnabled) {
         if (!authEnabled) {
-          authState.textContent = "入口保护当前关闭，可以直接继续。";
+          authState.textContent = "当前无需密码，可以直接填写信息并开始。";
           loginPanel.classList.add("hidden");
           appShell.classList.remove("hidden");
           logoutButton.classList.add("hidden");
           return;
         }
         if (authenticated) {
-          authState.textContent = "入口已打开。现在可以直接提交请求、查看进度和下载报告。";
+          authState.textContent = "验证通过。现在可以填写信息、查看进度和下载报告。";
           loginPanel.classList.add("hidden");
           appShell.classList.remove("hidden");
           logoutButton.classList.remove("hidden");
         } else {
-          authState.textContent = "先把入口打开，再继续提交请求、查看状态和下载报告。";
+          authState.textContent = "先完成验证，再继续填写信息和查看报告。";
           loginPanel.classList.remove("hidden");
           appShell.classList.add("hidden");
           logoutButton.classList.add("hidden");
@@ -1903,7 +1956,7 @@
       function extractLocation(text) {
         const explicit = text.match(/(?:出生地|地点|城市|location)[：:\s]*([^\n]+)/i);
         if (explicit) {
-          return explicit[1].split(/(?:先看|重点|问题|请做|分析|想看|关注|结婚|婚姻|老公|老婆|配偶|正缘|桃花)/)[0].trim();
+          return explicit[1].split(/(?:先看|重点|问题|请做|分析|想看|关注|结婚|婚姻|老公|老婆|配偶|正缘|桃花|未来3年|未来三年|三年趋势|事业财运|感情关系|完整分析)/)[0].trim();
         }
         const lines = String(text)
           .split(/\n+/)
@@ -1911,7 +1964,7 @@
           .filter(Boolean);
         const datePattern = /((?:19|20)\d{2})\s*(?:[.\-/]|年)\s*(\d{1,2})\s*(?:[.\-/]|月)\s*(\d{1,2})\s*日?/;
         const timePattern = /((?:\d{1,2}[:：]\d{2})|(?:凌晨|早上|上午|中午|下午|傍晚|晚上)?\d{1,2}点(?:\d{1,2}分?)?)/;
-        const stopPattern = /(?:先看|重点|问题|请做|分析|想看|关注|我想|帮我|结婚|婚姻|老公|老婆|配偶|正缘|桃花|什么时候|何时|长相|对象)/;
+        const stopPattern = /(?:先看|重点|问题|请做|分析|想看|关注|我想|帮我|结婚|婚姻|老公|老婆|配偶|正缘|桃花|什么时候|何时|长相|对象|未来3年|未来三年|三年趋势|事业财运|感情关系|完整分析)/;
 
         for (const line of lines) {
           const dateMatch = line.match(datePattern);
@@ -1988,13 +2041,13 @@
           missing_birth_time: "还缺出生时间。",
           missing_location_name: "还缺出生地。",
           unresolvable_location: "出生地暂时无法定位坐标。请优先填写城市、区县，或补充更清晰的地名。",
-          invalid_password: "入口密码不对。",
-          unauthorized: "请先登录。",
+          invalid_password: "访问密码不正确。",
+          unauthorized: "请先完成验证。",
         };
         if (map[text]) return map[text];
         if (text.startsWith("submit_http_")) return `提交失败（${text.replace("submit_http_", "HTTP ")}）。`;
-        if (text.startsWith("status_http_")) return `状态读取失败（${text.replace("status_http_", "HTTP ")}）。`;
-        if (text.startsWith("login_http_")) return `登录失败（${text.replace("login_http_", "HTTP ")}）。`;
+        if (text.startsWith("status_http_")) return `进度读取失败（${text.replace("status_http_", "HTTP ")}）。`;
+        if (text.startsWith("login_http_")) return `验证失败（${text.replace("login_http_", "HTTP ")}）。`;
         return text || "发生了未识别的错误。";
       }
 
@@ -2029,23 +2082,38 @@
         setProgress(snapshot);
         const status = snapshot.status || "unknown";
         const reading = snapshot.reading_state || {};
-        const gateText = snapshot.quality_gate_score
-          ? `Gate ${snapshot.quality_gate_score}/${snapshot.quality_gate_total || "?"}`
-          : "Gate 运行中";
+        const statusTextMap = {
+          queued: "排队中",
+          running: "生成中",
+          completed: "已完成",
+          failed: "未完成",
+          idle: "等待中",
+          unknown: "处理中",
+        };
+        const phaseTextMap = {
+          summary: "正在整理开篇综述",
+          volume_1: "正在生成第一部分",
+          volume_2: "正在生成第二部分",
+          volume_3: "正在生成第三部分",
+          follow_up: "正在整理补充答复",
+        };
+        const checkText = snapshot.quality_gate_score
+          ? `报告检查：${snapshot.quality_gate_score}/${snapshot.quality_gate_total || "?"}`
+          : "报告检查：进行中";
         const failureBlock = status === "failed"
-          ? `<div class="status-meta">失败原因：${snapshot.failure_detail || explainError(snapshot.failure_reason || snapshot.error || "failed")}</div>`
+          ? `<div class="status-subline">原因：${snapshot.failure_detail || explainError(snapshot.failure_reason || snapshot.error || "failed")}</div>`
           : "";
         const linkItems = [];
         if (snapshot.download_urls?.docx) linkItems.push(`<a href="${snapshot.download_urls.docx}">下载 DOCX</a>`);
         if (snapshot.download_urls?.markdown) linkItems.push(`<a href="${snapshot.download_urls.markdown}">查看 Markdown</a>`);
-        if (snapshot.download_urls?.acceptance_report) linkItems.push(`<a href="${snapshot.download_urls.acceptance_report}">查看 Gate 报告</a>`);
+        if (snapshot.download_urls?.acceptance_report) linkItems.push(`<a href="${snapshot.download_urls.acceptance_report}">查看检查记录</a>`);
         const links = linkItems.length ? `<div class="links">${linkItems.join("")}</div>` : "";
         setStatusHtml(`
-          <div class="status-pill">${status}</div>
-          <div class="status-meta"><span class="mono">${snapshot.request_id || ""}</span></div>
-          <div class="status-meta">当前阶段：${reading.current_mode || "等待进入流水线"}</div>
-          <div class="status-meta">${gateText}</div>
-          <div class="status-meta">更新时间：${snapshot.updated_at || "-"}</div>
+          <div class="status-pill">${statusTextMap[status] || "处理中"}</div>
+          <div class="status-heading">${phaseTextMap[reading.current_mode] || (status === "completed" ? "正式报告已经就绪" : "正在准备报告")}</div>
+          <div class="status-subline">当前编号：<span class="mono">${snapshot.request_id || ""}</span></div>
+          <div class="status-subline">${checkText}</div>
+          <div class="status-subline">最近更新：${snapshot.updated_at || "-"}</div>
           ${failureBlock}
           ${links}
         `);
@@ -2072,7 +2140,7 @@
         const response = await fetch(`/api/requests/${requestId}`, { cache: "no-store" });
         if (response.status === 401) {
           await ensureAuthenticated();
-          throw new Error("请先登录");
+          throw new Error("unauthorized");
         }
         if (!response.ok) {
           throw new Error(`status_http_${response.status}`);
@@ -2146,10 +2214,10 @@
               await fetchStatus(currentRequestId);
             }
           } else {
-            renderEmptyState("提交后这里会显示阶段变化和最终下载入口。");
+            renderEmptyState("提交后，这里会显示当前进度和报告下载入口。");
           }
         } catch (error) {
-          loginError.textContent = `登录失败：${error.message}`;
+          loginError.textContent = explainError(error.message);
         } finally {
           loginButton.disabled = false;
         }
@@ -2162,7 +2230,7 @@
           pollTimer = null;
         }
         currentRequestId = "";
-        renderEmptyState("入口打开后，这里会开始显示当前进度。");
+        renderEmptyState("开始新的请求后，这里会显示当前进度。");
         await ensureAuthenticated();
       });
 
@@ -2172,8 +2240,9 @@
         const { payload, missing } = buildPayload();
         if (missing.length) {
           setStatusHtml(`
-            <div class="status-pill">missing</div>
-            <div class="status-meta">还缺：${missing.join("、")}。</div>
+            <div class="status-pill">信息未齐</div>
+            <div class="status-heading">还不能开始</div>
+            <div class="status-subline">还缺：${missing.join("、")}。</div>
           `);
           if (advancedFields.hasAttribute("hidden")) {
             advancedFields.removeAttribute("hidden");
@@ -2191,7 +2260,7 @@
           });
           if (response.status === 401) {
             await ensureAuthenticated();
-            throw new Error("请先登录");
+            throw new Error("unauthorized");
           }
           const result = await response.json();
           if (!response.ok || !result.ok) {
@@ -2209,7 +2278,7 @@
           await fetchStatus(currentRequestId);
           await refreshList();
         } catch (error) {
-          setStatusHtml(`<div class="status-pill">submit failed</div><div class="status-meta">${explainError(error.message)}</div>`);
+          setStatusHtml(`<div class="status-pill">未完成</div><div class="status-heading">这次提交没有成功</div><div class="status-subline">${explainError(error.message)}</div>`);
         } finally {
           submitButton.disabled = false;
         }
@@ -2224,7 +2293,7 @@
           renderStatus(storedRequest.snapshot);
           return;
         }
-        renderEmptyState("入口打开后，这里会开始显示当前进度。");
+        renderEmptyState("开始新的请求后，这里会显示当前进度。");
       }
 
       setVersionBadge(APP_VERSION);
