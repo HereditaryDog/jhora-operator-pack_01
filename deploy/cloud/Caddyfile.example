@@ -1,0 +1,8 @@
+astro.example.com {
+    encode zstd gzip
+
+    @feishu path /feishu/webhook
+    reverse_proxy @feishu 127.0.0.1:8787
+
+    reverse_proxy 127.0.0.1:8790
+}

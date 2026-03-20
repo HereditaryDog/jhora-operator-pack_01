@@ -49,6 +49,10 @@ def test_compute_smoke_pipeline_receipt(tmp_path: Path) -> None:
     assert state["status"] == "computed"
     assert "python reader_runner.py" in payload_text
     assert "manual copy-paste handoff" in payload_text
+    assert "INTERACTION_LANGUAGE: en-US" in payload_text
+    assert "REPORT_LANGUAGE: en-US" in payload_text
+    assert "## TRANSIT_EPHEMERIS_POLICY" in payload_text
+    assert "EPHEMERIS_VISUAL_REF:" in payload_text
     assert chart["facts"]["divisional_chart_inventory"], "canonical divisional inventory should not be empty"
     present_ids = {item["canonical_id"] for item in chart["facts"]["divisional_chart_inventory"] if item["source_present"]}
     assert {"D8", "D9", "D10"}.issubset(present_ids)

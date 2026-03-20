@@ -1,0 +1,11 @@
+.git
+.gitignore
+.pytest_cache
+.venv
+__pycache__
+out
+deploy/cloud/ephemeris
+*.pyc
+*.pyo
+*.pyd
+.DS_Store

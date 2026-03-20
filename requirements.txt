@@ -8,4 +8,6 @@ geopy==2.4.1
 geocoder==1.38.1
 python-dateutil==2.9.0.post0
 img2pdf==0.6.3
+pypdf==6.1.2
+Pillow==11.3.0
 pytest==9.0.2

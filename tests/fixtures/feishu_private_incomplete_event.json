@@ -1,0 +1,20 @@
+{
+  "schema": "2.0",
+  "header": {
+    "event_id": "evt_private_incomplete_001",
+    "create_time": "1741855100"
+  },
+  "event": {
+    "sender": {
+      "sender_id": {
+        "open_id": "ou_private_user_001"
+      }
+    },
+    "message": {
+      "message_id": "om_private_message_002",
+      "chat_id": "oc_private_chat_002",
+      "chat_type": "p2p",
+      "content": "{\"text\":\"Question: Please continue after you know the missing detail.\\nName: Li Jingran\\nBirth Date: 1999-11-17\\nLocation: Kunming\"}"
+    }
+  }
+}

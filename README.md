@@ -24,6 +24,51 @@ Optional legacy GUI extras:
 pip install -r requirements-legacy-gui.txt
 ```
 
+## Cloud + Web Deploy
+
+最小云部署和网页入口说明见：
+
+- `DEPLOY_CLOUD_WEB.md`
+- `DEPLOY_WEB_ONLY_DOCKER.md`
+- `GIT_COLLAB_WORKFLOW.md`
+
+新增的网页入口文件：
+
+- `web_app.py`
+- `web/static/index.html`
+- `scripts/run_web_app.sh`
+- `Dockerfile`
+- `docker-compose.yml`
+- `deploy/web-instance/README.md`
+- `deploy/web-instance/bootstrap.sh`
+- `scripts/server_update.sh`
+- `scripts/repo_safety_check.sh`
+
+如果你现在只想保留网页入口、完全不用 Feishu：
+
+```bash
+cp .env.web.example .env.local
+docker compose up -d --build
+```
+
+上线前至少补齐：
+
+- `WEB_LOGIN_PASSWORD`
+- `WEB_SESSION_SECRET`
+
+如果要直接挂域名和 HTTPS：
+
+- 设置 `WEB_DOMAIN`
+- 设置 `ACME_EMAIL`
+- 保持 `WEB_BIND_HOST=127.0.0.1`
+- 用 `docker compose --profile proxy up -d --build`
+
+如果后面改成真正的 Git 协作更新链路：
+
+```bash
+bash scripts/server_update.sh
+```
+
 ## Environment Variables
 
 Reader credentials can be provided with either the canonical `READER_*` names or the compatible `OPENAI_*` names.
@@ -98,6 +143,117 @@ Compute only:
 ./.venv/bin/pytest tests/test_compute_smoke.py tests/test_reader_smoke.py
 ```
 
+## Feishu Ready For Creds
+
+Copy the template and fill the Feishu section:
+
+```bash
+cd /Users/tastemaker/deploy/jhora/jhora-operator-pack
+cp .env.example .env.local
+```
+
+Real credentials prep documents:
+
+- `FEISHU_REAL_CREDENTIALS_CHECKLIST.md`
+- `FEISHU_REAL_UAT.md`
+- `scripts/run_feishu_real.sh`
+
+Minimum Feishu env vars:
+
+- `FEISHU_APP_ID`
+- `FEISHU_APP_SECRET`
+- `FEISHU_VERIFY_TOKEN`
+- `FEISHU_BASE_URL` default is `https://open.feishu.cn/open-apis`
+- `FEISHU_WEBHOOK_HOST`
+- `FEISHU_WEBHOOK_PORT`
+- `FEISHU_WEBHOOK_PATH`
+- `FEISHU_WORK_ROOT`
+- `FEISHU_DRY_RUN_SENDER`
+- `FEISHU_AGENT_MODE`
+- `OPENCLAW_AGENT_COMMAND`
+- `OPENCLAW_AGENT_TIMEOUT`
+- `FEISHU_READER_BASE_URL`
+- `FEISHU_READER_API_KEY`
+- `FEISHU_READER_MODEL`
+
+Default ingress-to-agent path:
+
+```text
+Feishu webhook -> feishu_webhook_server.py -> feishu_real_mode.py ->
+feishu_openclaw_adapter.py -> local OpenClaw agent command ->
+request output dir -> feishu_sender.py
+```
+
+Local selfcheck without real credentials:
+
+```bash
+python3 feishu_selfcheck.py --env-file .env.example --work-root out/feishu_selfcheck_ready
+```
+
+Local webhook dry-run server:
+
+```bash
+python3 feishu_webhook_server.py \
+  --env-file .env.example \
+  --work-root out/feishu_webhook_ready \
+  --dry-run-sender \
+  --run-openclaw-agent
+```
+
+Dry-run URL verification:
+
+```bash
+curl -sS -X POST http://127.0.0.1:8787/feishu/webhook \
+  -H 'Content-Type: application/json' \
+  -d '{"type":"url_verification","challenge":"ready-for-creds"}'
+```
+
+Dry-run event callback:
+
+```bash
+curl -sS -X POST http://127.0.0.1:8787/feishu/webhook \
+  -H 'Content-Type: application/json' \
+  --data @tests/fixtures/feishu_private_complete_event.json
+```
+
+The default `.env.example` points `OPENCLAW_AGENT_COMMAND` to:
+
+```bash
+python3 $PROJECT_ROOT/tools/mock_openclaw_agent.py --input {input_path} --out {output_dir} --request-context {request_context_path}
+```
+
+Replace it with the real target-machine local OpenClaw agent entrypoint when available.
+
+Real-mode webhook steps after credentials are ready:
+
+1. Create a Feishu custom app and enable bot capability.
+2. Add event subscriptions for message receive and URL verification.
+3. Point the callback URL to `http://<host>:<port><path>` from `.env.local`.
+4. Grant message send permission and tenant access token permission.
+5. Invite the bot into the target group and allow `@bot`.
+6. Set `FEISHU_DRY_RUN_SENDER=false`.
+7. Replace `OPENCLAW_AGENT_COMMAND` with the real local OpenClaw agent command.
+8. Start `./scripts/run_feishu_real.sh`.
+
+Feishu request artifacts land under:
+
+```text
+out/feishu_real/
+  webhook_events/
+  threads/
+  requests/<request_id>/
+    incoming_events/
+    pipeline_input.json
+    request_context.json
+    delivery_outbox.json
+    delivery_receipt.json
+    sender_receipt.json
+    report_user_visible.md
+    openclaw_command_receipt.json
+    pipeline_output/
+      pipeline_receipt.json
+```
+
 ## Output Artifacts
 
 A successful full run writes:
@@ -138,6 +294,21 @@ A successful full run writes:
 
 - PyQt-related install issues
   Fix: skip `requirements-legacy-gui.txt` unless you are explicitly working on legacy GUI notes.
+
+- `FEISHU_APP_ID` or `FEISHU_APP_SECRET` is missing
+  Fix: leave `FEISHU_DRY_RUN_SENDER=true` for local validation; add the real app credentials before private/group live tests.
+
+- Feishu URL verification fails
+  Fix: make sure the callback path in Feishu exactly matches `FEISHU_WEBHOOK_PATH`, and test locally with `curl` against `feishu_webhook_server.py`.
+
+- Feishu bot receives private messages but not group mentions
+  Fix: confirm the bot is in the group, has group visibility, and the group event payload includes a bot mention. Keep `FEISHU_REQUIRE_GROUP_MENTION=true`.
+
+- Feishu sender initializes but cannot deliver
+  Fix: verify bot send-message permission and tenant token scope. Run `python3 feishu_selfcheck.py --env-file .env.local` first, then inspect `sender_receipt.json`.
+
+- Feishu webhook receives events but local agent never runs
+  Fix: verify `FEISHU_AGENT_MODE=openclaw` and that `OPENCLAW_AGENT_COMMAND` is executable from the project root. Inspect `openclaw_command_receipt.json`.
 
 ## Rollback
 

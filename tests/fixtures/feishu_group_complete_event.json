@@ -1,0 +1,26 @@
+{
+  "schema": "2.0",
+  "header": {
+    "event_id": "evt_group_complete_001",
+    "create_time": "1741855300"
+  },
+  "event": {
+    "sender": {
+      "sender_id": {
+        "open_id": "ou_group_user_001"
+      }
+    },
+    "message": {
+      "message_id": "om_group_message_001",
+      "chat_id": "oc_group_chat_001",
+      "chat_type": "group",
+      "mentions": [
+        {
+          "key": "@_user_1",
+          "name": "astro-bot"
+        }
+      ],
+      "content": "{\"text\":\"@astro-bot Question: Please produce a complete reading.\\nName: Li Jingran\\nBirth Date: 1999-11-17\\nBirth Time: 04:30\\nLocation: Kunming\"}"
+    }
+  }
+}

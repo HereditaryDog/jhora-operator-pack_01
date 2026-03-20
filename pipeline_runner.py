@@ -113,6 +113,11 @@ def build_receipt(input_path: Path, output_dir: Path) -> dict[str, Any]:
         "output_dir": str(output_dir.resolve()),
         "compute_ok": False,
         "reader_ok": False,
+        "quality_gate_ok": False,
+        "quality_gate_score": 0,
+        "quality_gate_passed": 0,
+        "quality_gate_total": 0,
+        "quality_gate_report": "",
         "model": "",
         "base_url_policy": BASE_URL_POLICY,
         "errors": [],
@@ -144,7 +149,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--token-command", default="", help="Shell command that prints a bearer token")
     parser.add_argument("--token-json-path", action="append", default=[], help="JSON path for token-file/token-command output")
     parser.add_argument("--model", default="", help="Reader model override")
-    parser.add_argument("--max-tokens", type=int, default=int(os.getenv("READER_MAX_TOKENS", "2800")))
+    parser.add_argument("--max-tokens", type=int, default=int(os.getenv("READER_MAX_TOKENS", "12000")))
     parser.add_argument("--temperature", type=float, default=float(os.getenv("READER_TEMPERATURE", "0.6")))
     parser.add_argument("--timeout", type=int, default=int(os.getenv("READER_TIMEOUT", "90")))
     parser.add_argument("--retries", type=int, default=int(os.getenv("READER_RETRIES", "1")))
@@ -276,6 +281,12 @@ def main() -> None:
             str(output_dir / "e2e_acceptance_report.md"),
         ]
         quality_proc = run_command(quality_cmd, child_env)
+        quality_summary = maybe_extract_reader_summary(quality_proc.stdout)
+        receipt["quality_gate_ok"] = bool(quality_summary.get("ok"))
+        receipt["quality_gate_score"] = int(quality_summary.get("score") or 0)
+        receipt["quality_gate_passed"] = int(quality_summary.get("passed") or 0)
+        receipt["quality_gate_total"] = int(quality_summary.get("total") or 0)
+        receipt["quality_gate_report"] = str(quality_summary.get("report") or (output_dir / "e2e_acceptance_report.md"))
         if quality_proc.returncode != 0:
             receipt["errors"].append({"stage": "quality_gate", **summarize_process(quality_proc)})
 

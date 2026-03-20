@@ -6,12 +6,15 @@ import json
 import os
 import sys
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from engine.compute import compute_all
 from engine.compute_chart import render_prompt_text
 from engine.facts_contract import render_divisional_inventory_lines, render_shadbala_summary_lines
 from engine.pyjhora_runtime import apply_pyjhora_compat_patches, ensure_outdir, load_input
+from language_utils import resolve_report_language
+from transit_ephemeris import build_transit_ephemeris_bundle
 
 DEFAULT_SETTINGS: dict[str, Any] = {
     "ayanamsa_mode": "LAHIRI",
@@ -22,6 +25,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 
 def now_iso() -> str:
     return datetime.now().astimezone().isoformat()
+
+
+def today_local_date() -> str:
+    return datetime.now().astimezone().date().isoformat()
 
 
 def read_json(path: str) -> dict[str, Any]:
@@ -118,18 +125,121 @@ def build_state(template_path: str, *, input_path: str, outdir: str, mode: str, 
     return state
 
 
+PLANET_ID_TO_NAME = {
+    0: "Sun",
+    1: "Moon",
+    2: "Mars",
+    3: "Mercury",
+    4: "Jupiter",
+    5: "Venus",
+    6: "Saturn",
+    7: "Rahu",
+    8: "Ketu",
+}
+
+
+def _parse_dasa_datetime(raw: str) -> datetime | None:
+    text = str(raw).strip()
+    for fmt in ("%Y-%m-%d %I:%M:%S %p", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime(text, fmt)
+        except ValueError:
+            continue
+    match = None
+    try:
+        import re
+
+        match = re.match(r"^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2}:\d{2})(?:\s+(AM|PM))?$", text, flags=re.IGNORECASE)
+    except Exception:
+        match = None
+    if match:
+        date_part, time_part, meridiem = match.groups()
+        try:
+            hour = int(time_part.split(":", 1)[0])
+        except ValueError:
+            hour = -1
+        if meridiem and hour > 12:
+            try:
+                return datetime.strptime(f"{date_part} {time_part}", "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                return None
+    return None
+
+
+def build_current_dasha_lock(vimsottari: Any, *, as_of_date: str) -> dict[str, str] | None:
+    if not isinstance(vimsottari, list) or len(vimsottari) < 2 or not isinstance(vimsottari[1], list):
+        return None
+
+    transitions: list[dict[str, Any]] = []
+    for row in vimsottari[1]:
+        if not isinstance(row, list) or len(row) < 3:
+            continue
+        maha_id, antara_id, raw_start = row[0], row[1], row[2]
+        if not isinstance(maha_id, int) or not isinstance(antara_id, int):
+            continue
+        start_dt = _parse_dasa_datetime(str(raw_start))
+        if start_dt is None:
+            continue
+        transitions.append(
+            {
+                "maha_id": maha_id,
+                "antara_id": antara_id,
+                "maha": PLANET_ID_TO_NAME.get(maha_id, str(maha_id)),
+                "antara": PLANET_ID_TO_NAME.get(antara_id, str(antara_id)),
+                "start_dt": start_dt,
+            }
+        )
+
+    if not transitions:
+        return None
+
+    transitions.sort(key=lambda item: item["start_dt"])
+    as_of_dt = datetime.strptime(as_of_date, "%Y-%m-%d")
+    current_index = 0
+    for idx, item in enumerate(transitions):
+        if item["start_dt"] <= as_of_dt:
+            current_index = idx
+        else:
+            break
+
+    current = transitions[current_index]
+    next_item = transitions[current_index + 1] if current_index + 1 < len(transitions) else None
+    return {
+        "as_of_date": as_of_date,
+        "current_mahadasha": current["maha"],
+        "current_antardasha": current["antara"],
+        "current_window_start": current["start_dt"].strftime("%Y-%m-%d %H:%M:%S"),
+        "current_window_end": next_item["start_dt"].strftime("%Y-%m-%d %H:%M:%S") if next_item else "",
+        "next_antardasha": next_item["antara"] if next_item and next_item["maha"] == current["maha"] else "",
+    }
+
+
 
 
 def build_reader_payload(*, chart_txt_path: str, mode: str, raw: dict[str, Any], bundle: dict[str, Any]) -> str:
     operator = raw.get("operator") or {}
     meta = raw.get("meta") or {}
     facts = bundle.get("facts") or {}
+    interaction_language, report_language = resolve_report_language(
+        explicit_report_language=str(meta.get("report_language") or ""),
+        explicit_interaction_language=str(meta.get("interaction_language") or ""),
+        fallback_texts=[
+            str(operator.get("user_question") or ""),
+            str(operator.get("focus") or ""),
+            str(raw.get("name") or ""),
+            str((((raw.get("birth") or {}).get("location") or {}).get("name") or "")),
+        ],
+        fallback="zh-CN",
+    )
     outdir = os.path.dirname(chart_txt_path)
     lines: list[str] = []
     lines.append("# Reader Payload (Ready to Send)")
     lines.append("")
     lines.append(f"MODE: {mode}")
     lines.append(f"TIME_CONFIDENCE: {meta.get('time_confidence', 'exact')}")
+    lines.append(f"INTERACTION_LANGUAGE: {interaction_language}")
+    lines.append(f"REPORT_LANGUAGE: {report_language}")
+    lines.append(f"REPORT_AS_OF_DATE: {today_local_date()}")
     if operator.get("focus"):
         lines.append(f"FOCUS: {operator.get('focus')}")
     if operator.get("user_question"):
@@ -150,12 +260,63 @@ def build_reader_payload(*, chart_txt_path: str, mode: str, raw: dict[str, Any],
     lines.append("3) Treat this file as pipeline input, not a manual copy-paste handoff.")
     lines.append("")
     lines.append("## Required Report Contract")
-    lines.append("1) You must include a section headed exactly `## Divisional Charts Snapshot`.")
-    lines.append("2) You must include a section headed exactly `## Shadbala / Planetary Strength`.")
+    lines.append("1) You must include a Divisional Charts section. For zh-CN, prefer `## 分盘总览`; for en-US, prefer `## Divisional Charts Snapshot`.")
+    lines.append("2) You must include a Shadbala section. For zh-CN, prefer `## 行星力量（Shadbala）`; for en-US, prefer `## Shadbala / Planetary Strength`.")
     lines.append("3) The Divisional Charts section must name at least 8 available canonical charts and give one sentence of interpretation for each.")
     lines.append("4) The Shadbala section must explicitly say `Shadbala`, identify strongest and weakest planets, and explain how strength changes interpretation weight.")
-    lines.append("5) You must explicitly mention `Yoga`. If no strong named yoga is available from the current compute facts, write exactly `No strong named Yoga is available in the current compute facts.`")
-    lines.append("6) If either required section is missing, the output is invalid. If some charts are unavailable, write `available charts include ...` and keep going.")
+    lines.append("5) You must explicitly mention `Yoga`. For zh-CN, if no strong named yoga is available from the current compute facts, write exactly `当前计算事实中没有足够强的已命名 Yoga 格局。`; for en-US, write exactly `No strong named Yoga is available in the current compute facts.`")
+    lines.append("6) Output language must follow REPORT_LANGUAGE. If REPORT_LANGUAGE=zh-CN, write the report in Simplified Chinese and do not default to English prose.")
+    lines.append("7) Avoid mixed-language prose. Canonical chart names such as `D9 Navamsa` may stay in Sanskrit/English, but explanatory sentences must follow REPORT_LANGUAGE.")
+    lines.append("8) If either required section is missing, the output is invalid. If some charts are unavailable in compute facts, continue with the available charts only; do not mention unavailable charts in the final user-visible prose.")
+    lines.append("")
+    dasha_lock = build_current_dasha_lock(((bundle.get("dasa") or {}).get("vimsottari")), as_of_date=today_local_date())
+    ephemeris_bundle = build_transit_ephemeris_bundle(
+        as_of_date=today_local_date(),
+        question_text=" ".join(
+            part
+            for part in [
+                str(operator.get("focus") or ""),
+                str(operator.get("user_question") or ""),
+                " ".join(str(item) for item in (operator.get("user_questions") or [])),
+            ]
+            if part
+        ),
+        out_dir=Path(outdir) / "ephemeris_refs",
+    )
+    if dasha_lock:
+        lines.append("## CURRENT_DASHA_LOCK")
+        lines.append(f"AS_OF_DATE: {dasha_lock['as_of_date']}")
+        lines.append(f"CURRENT_MAHADASHA: {dasha_lock['current_mahadasha']}")
+        lines.append(f"CURRENT_ANTARDASHA: {dasha_lock['current_antardasha']}")
+        lines.append(f"CURRENT_WINDOW_START: {dasha_lock['current_window_start']}")
+        if dasha_lock["current_window_end"]:
+            lines.append(f"CURRENT_WINDOW_END: {dasha_lock['current_window_end']}")
+        if dasha_lock["next_antardasha"]:
+            lines.append(f"NEXT_ANTARDASHA: {dasha_lock['next_antardasha']}")
+        lines.append("")
+    lines.append("## TRANSIT_EPHEMERIS_POLICY")
+    lines.append("TRANSIT_REFERENCE_REQUIRED: true")
+    lines.append("TRANSIT_RULE: You must use the supplied transit ephemeris PDF page images as the only authoritative source for transit astronomy.")
+    lines.append("TRANSIT_RULE: Do not infer, estimate, backsolve, or invent transit planetary positions yourself.")
+    lines.append("TRANSIT_RULE: If a specific transit date or planet movement is not visible in the supplied ephemeris references, explicitly say the current ephemeris reference set does not provide that detail.")
+    lines.append("")
+    lines.append("## TRANSIT_EPHEMERIS_REFERENCES")
+    lines.append(f"STATUS: {ephemeris_bundle['status']}")
+    lines.append(f"EPHEMERIS_DIR: {ephemeris_bundle['ephemeris_dir']}")
+    lines.append("TARGET_DATES: " + ", ".join(ephemeris_bundle["target_dates"]))
+    for target_date in ephemeris_bundle["missing_dates"]:
+        lines.append(f"EPHEMERIS_MISSING_DATE: {target_date}")
+    for reference in ephemeris_bundle["references"]:
+        lines.append(
+            "EPHEMERIS_VISUAL_REF: "
+            f"date={reference['target_date']} | pdf={reference['pdf_path']} | page={reference['page_number']} | "
+            f"image={reference['page_image']} | page_pdf={reference['page_pdf']}"
+        )
+        if reference["row_snippet"]:
+            lines.append(f"EPHEMERIS_ROW_SNIPPET: {reference['row_snippet']}")
+        if reference["context_excerpt"]:
+            lines.append("EPHEMERIS_CONTEXT:")
+            lines.append(reference["context_excerpt"])
     lines.append("")
     if facts.get("divisional_chart_inventory"):
         lines.extend(render_divisional_inventory_lines(facts["divisional_chart_inventory"]))

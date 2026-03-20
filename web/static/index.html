@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>欲望即先知 | 吠陀占星 Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400&family=Noto+Sans+SC:wght@200;300;400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        height: -webkit-fill-available;
+      }
+
+      body {
+        overflow: hidden;
+        background: #010208;
+        color: #fff;
+        font-family: "Space Grotesk", "Noto Sans SC", sans-serif;
+        font-weight: 300;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        min-height: 100vh;
+        min-height: -webkit-fill-available;
+        min-height: 100dvh;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 16% 18%, rgba(255, 255, 255, 0.9) 0 0.75px, transparent 1.1px),
+          radial-gradient(circle at 28% 64%, rgba(255, 255, 255, 0.86) 0 0.9px, transparent 1.25px),
+          radial-gradient(circle at 62% 24%, rgba(255, 255, 255, 0.78) 0 0.7px, transparent 1.05px),
+          radial-gradient(circle at 78% 72%, rgba(255, 255, 255, 0.82) 0 0.85px, transparent 1.2px),
+          radial-gradient(circle at 88% 34%, rgba(255, 255, 255, 0.7) 0 0.6px, transparent 0.95px),
+          radial-gradient(circle at 44% 82%, rgba(255, 255, 255, 0.76) 0 0.8px, transparent 1.1px),
+          radial-gradient(circle at 8% 78%, rgba(255, 255, 255, 0.68) 0 0.7px, transparent 1px),
+          radial-gradient(circle at 54% 46%, rgba(255, 255, 255, 0.6) 0 0.5px, transparent 0.85px),
+          radial-gradient(circle at 72% 14%, rgba(255, 255, 255, 0.56) 0 0.45px, transparent 0.8px),
+          radial-gradient(circle at 34% 32%, rgba(255, 255, 255, 0.5) 0 0.4px, transparent 0.75px),
+          radial-gradient(ellipse 72% 58% at 50% 48%, rgba(22, 28, 52, 0.42) 0%, rgba(10, 14, 28, 0.18) 42%, rgba(1, 2, 8, 0) 72%),
+          radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03) 0%, rgba(10, 14, 28, 0.08) 28%, rgba(1, 2, 8, 0) 60%);
+        opacity: 0.96;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse 100% 100% at 50% 50%,
+          transparent 18%,
+          rgba(0, 0, 0, 0.35) 62%,
+          rgba(0, 0, 0, 0.74) 100%
+        );
+      }
+
+      #cv {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        background:
+          radial-gradient(circle at 50% 42%, rgba(16, 20, 36, 0.5) 0%, rgba(4, 6, 14, 0.22) 36%, rgba(1, 2, 8, 0) 70%),
+          radial-gradient(circle at 24% 68%, rgba(18, 24, 46, 0.22) 0%, rgba(1, 2, 8, 0) 44%),
+          radial-gradient(circle at 76% 28%, rgba(18, 24, 46, 0.18) 0%, rgba(1, 2, 8, 0) 40%);
+      }
+
+      #orb {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      #bh {
+        position: fixed;
+        pointer-events: none;
+        z-index: 10;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(
+          circle,
+          rgba(0, 0, 0, 0.72) 0%,
+          rgba(0, 0, 0, 0.4) 30%,
+          rgba(255, 255, 255, 0.055) 52%,
+          rgba(255, 255, 255, 0.018) 65%,
+          transparent 80%
+        );
+        transition: opacity 0.28s;
+        opacity: 0;
+      }
+
+      .ui-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow-y: auto;
+        pointer-events: none;
+        padding:
+          calc(env(safe-area-inset-top, 0px) + 28px)
+          calc(env(safe-area-inset-right, 0px) + 18px)
+          calc(env(safe-area-inset-bottom, 0px) + 28px)
+          calc(env(safe-area-inset-left, 0px) + 18px);
+      }
+
+      .app-stack {
+        width: min(90vw, 520px);
+        display: grid;
+        gap: 10px;
+        pointer-events: none;
+      }
+
+      .glass {
+        position: relative;
+        pointer-events: auto;
+        background: rgba(9, 11, 22, 0.42);
+        backdrop-filter: blur(52px) saturate(1.15) brightness(1.08);
+        -webkit-backdrop-filter: blur(52px) saturate(1.15) brightness(1.08);
+        border: none;
+        border-radius: 28px;
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.14),
+          0 0 0 2px rgba(255, 255, 255, 0.05),
+          inset 0 2px 0 rgba(255, 255, 255, 0.26),
+          inset 0 1px 7px rgba(255, 255, 255, 0.11),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.09),
+          inset 2px 0 0 rgba(255, 255, 255, 0.09),
+          inset -2px 0 0 rgba(255, 255, 255, 0.07),
+          0 16px 44px rgba(0, 0, 0, 0.66),
+          0 40px 120px rgba(0, 0, 0, 0.58),
+          0 0 34px rgba(255, 255, 255, 0.11),
+          0 0 120px rgba(255, 255, 255, 0.022);
+        overflow: hidden;
+      }
+
+      .glass::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.065) 0%,
+            rgba(255, 255, 255, 0.015) 35%,
+            transparent 55%,
+            rgba(255, 255, 255, 0.03) 80%,
+            rgba(255, 255, 255, 0.008) 100%
+          );
+        animation: liquidShift 10s ease-in-out infinite alternate;
+      }
+
+      .glass::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        z-index: 3;
+        pointer-events: none;
+        background:
+          linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.16) 0px,
+            rgba(255, 255, 255, 0.06) 1px,
+            rgba(255, 255, 255, 0.02) 3px,
+            transparent 14px
+          ),
+          linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0px, transparent 10px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0px, transparent 10px),
+          linear-gradient(270deg, rgba(255, 255, 255, 0.05) 0px, transparent 10px);
+      }
+
+      .glass-inner {
+        position: relative;
+        z-index: 1;
+      }
+
+      .main-glass {
+        width: min(100%, 430px);
+        margin: 0 auto;
+        padding: 28px 24px 18px;
+      }
+
+      .dock-grid {
+        display: none;
+      }
+
+      .dock-glass {
+        min-height: 232px;
+        padding: 22px 22px 18px;
+      }
+
+      .app-shell-hidden {
+        display: none !important;
+      }
+
+      .brandline {
+        margin-bottom: 10px;
+        color: rgba(255, 255, 255, 0.42);
+        font-size: 0.68rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .welcome-text {
+        color: rgba(255, 255, 255, 0.94);
+        font-size: clamp(0.94rem, 1.3vw, 1.02rem);
+        line-height: 1.55;
+        margin-bottom: 10px;
+        letter-spacing: 0.2px;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
+      }
+
+      .welcome-subtext {
+        margin: 0 0 14px;
+        color: rgba(255, 255, 255, 0.44);
+        font-size: 0.72rem;
+        line-height: 1.66;
+        letter-spacing: 0.08px;
+      }
+
+      .auth-state {
+        margin-bottom: 14px;
+        color: rgba(255, 255, 255, 0.52);
+        font-size: 0.72rem;
+        line-height: 1.55;
+      }
+
+      .auth-panel,
+      .request-shell {
+        display: grid;
+        gap: 12px;
+      }
+
+      .auth-panel label,
+      .field label {
+        display: grid;
+        gap: 7px;
+        color: rgba(255, 255, 255, 0.62);
+        font-size: 0.74rem;
+        line-height: 1.5;
+      }
+
+      input,
+      select,
+      textarea,
+      button {
+        font: inherit;
+        -webkit-appearance: none;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        background: rgba(255, 255, 255, 0.045);
+        padding: 12px 14px;
+        color: rgba(255, 255, 255, 0.96);
+        outline: none;
+        user-select: text;
+        -webkit-user-select: text;
+        transition: border-color 0.24s, box-shadow 0.24s, background 0.24s;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: rgba(255, 255, 255, 0.13);
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.03);
+        background: rgba(255, 255, 255, 0.048);
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: rgba(255, 255, 255, 0.34);
+      }
+
+      select {
+        appearance: none;
+      }
+
+      .chat-input {
+        min-height: 84px;
+        resize: none;
+        line-height: 1.68;
+        font-size: 0.8rem;
+        letter-spacing: 0.12px;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .primary-flow {
+        display: grid;
+        gap: 10px;
+      }
+
+      .control-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .pill-select,
+      .ghost-button,
+      .primary-button {
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.035);
+        color: rgba(255, 255, 255, 0.74);
+        padding: 9px 14px;
+        font-size: 0.74rem;
+        letter-spacing: 0.18px;
+      }
+
+      .primary-button {
+        border: none;
+        background: rgba(255, 255, 255, 0.92);
+        color: rgba(0, 0, 0, 0.82);
+        font-weight: 400;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.16s;
+        touch-action: manipulation;
+        padding: 8px 16px;
+        min-width: 74px;
+      }
+
+      .primary-button:hover {
+        background: #fff;
+        transform: translateY(-1px);
+      }
+
+      .primary-button:active {
+        transform: translateY(0);
+      }
+
+      .primary-button:disabled {
+        opacity: 0.52;
+        cursor: wait;
+      }
+
+      .ghost-button {
+        cursor: pointer;
+        touch-action: manipulation;
+        padding: 6px 10px;
+        font-size: 0.68rem;
+        color: rgba(255, 255, 255, 0.62);
+        background: rgba(255, 255, 255, 0.03);
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+
+      .inline-note,
+      .status-meta {
+        color: rgba(255, 255, 255, 0.48);
+        font-size: 0.72rem;
+        line-height: 1.72;
+      }
+
+      .composer-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      .composer-hint {
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 0.68rem;
+        line-height: 1.5;
+      }
+
+      .parsed-preview {
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.032);
+        padding: 10px 12px;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.72rem;
+        line-height: 1.58;
+        display: grid;
+        gap: 4px;
+      }
+
+      .parsed-preview.is-empty {
+        display: none;
+      }
+
+      .advanced-fields {
+        display: grid;
+        gap: 12px;
+      }
+
+      .advanced-fields[hidden] {
+        display: none !important;
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        border-radius: 999px;
+        padding: 7px 11px;
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.88);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .status-card {
+        display: grid;
+        gap: 10px;
+      }
+
+      .progress-shell {
+        display: grid;
+        gap: 8px;
+        padding-top: 2px;
+      }
+
+      .progress-track {
+        position: relative;
+        width: 100%;
+        height: 4px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.08),
+          0 0 0 1px rgba(255, 255, 255, 0.04);
+      }
+
+      .progress-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0%;
+        border-radius: inherit;
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.96) 52%, rgba(255, 255, 255, 0.72));
+        box-shadow:
+          0 0 12px rgba(255, 255, 255, 0.34),
+          0 0 26px rgba(255, 255, 255, 0.16);
+        transition: width 0.55s ease;
+      }
+
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        color: rgba(255, 255, 255, 0.46);
+        font-size: 0.68rem;
+        line-height: 1.6;
+      }
+
+      .progress-meta strong {
+        color: rgba(255, 255, 255, 0.82);
+        font-weight: 400;
+      }
+
+      .compact-status {
+        display: grid;
+        gap: 4px;
+        min-height: 34px;
+      }
+
+      .dock-title {
+        margin-bottom: 10px;
+        color: rgba(255, 255, 255, 0.62);
+        font-size: 0.82rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .mono {
+        font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.76);
+        word-break: break-all;
+      }
+
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .links a {
+        color: rgba(255, 255, 255, 0.88);
+        text-decoration: none;
+        font-size: 0.7rem;
+      }
+
+      .request-list {
+        display: grid;
+        gap: 10px;
+        max-height: 240px;
+        overflow: auto;
+        padding-right: 2px;
+      }
+
+      .request-item {
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.022);
+        padding: 12px 14px;
+        display: grid;
+        gap: 6px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @keyframes liquidShift {
+        0% {
+          opacity: 0.5;
+          transform: skewX(0deg) skewY(0deg);
+        }
+        33% {
+          opacity: 0.9;
+          transform: skewX(1.2deg) skewY(0.4deg);
+        }
+        66% {
+          opacity: 0.65;
+          transform: skewX(-0.8deg) skewY(0.2deg);
+        }
+        100% {
+          opacity: 0.8;
+          transform: skewX(0.5deg) skewY(-0.3deg);
+        }
+      }
+
+      @media (max-width: 860px) {
+        .dock-grid,
+        .field-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .main-glass {
+          width: min(100%, 420px);
+          padding: 24px 20px 18px;
+        }
+      }
+
+      @media (hover: none) and (pointer: coarse) {
+        #bh {
+          display: none;
+        }
+      }
+
+      @supports (-webkit-touch-callout: none) {
+        .chat-input {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="cv"></div>
+
+    <div class="ui-layer">
+      <div class="app-stack">
+        <section class="glass main-glass">
+          <div class="glass-inner">
+            <div class="brandline">Desire As Oracle | Web Portal</div>
+            <div class="welcome-text">把出生信息和你现在最想先看清的那件事放进来。</div>
+            <div class="welcome-subtext">
+              默认直接走正式占星流水线。质量门通过后才会生成最终 <span class="mono">docx</span>。
+            </div>
+            <div id="auth-state" class="auth-state">正在确认入口状态…</div>
+
+            <section id="login-panel" class="auth-panel hidden">
+              <label>
+                入口密码
+                <input id="login-password" type="password" placeholder="输入入口密码，继续往下走" autocomplete="current-password" />
+              </label>
+              <div class="controls">
+                <div id="login-error" class="inline-note"></div>
+                <button id="login-button" class="primary-button" type="button">继续</button>
+              </div>
+            </section>
+
+            <section id="app-shell" class="request-shell hidden">
+              <div class="primary-flow">
+                <form id="request-form">
+                  <textarea
+                    id="chat-input"
+                    class="chat-input"
+                    placeholder="写下姓名、性别、出生年月日、准确出生时间、出生地，以及你此刻最想先看清的问题。"
+                  ></textarea>
+
+                  <div id="parsed-preview" class="parsed-preview">
+                    <div>输入后会在这里显示识别到的关键信息。</div>
+                  </div>
+
+                  <div class="composer-meta">
+                    <div class="composer-hint">姓名、性别、出生日期、出生时间、出生地，再补一句你此刻最想先看清什么。</div>
+                    <button id="submit-button" class="primary-button" type="submit">进入</button>
+                  </div>
+
+                  <section id="advanced-fields" class="advanced-fields hidden">
+                    <div class="field-grid">
+                      <label class="field">
+                        姓名
+                        <input id="field-name" type="text" placeholder="例如：王某" />
+                      </label>
+                      <label class="field">
+                        性别
+                        <select id="field-gender">
+                          <option value="">不填</option>
+                          <option value="女">女</option>
+                          <option value="男">男</option>
+                        </select>
+                      </label>
+                    </div>
+
+                    <div class="field-grid">
+                      <label class="field">
+                        出生日期
+                        <input id="field-birth-date" type="date" />
+                      </label>
+                      <label class="field">
+                        出生时间
+                        <input id="field-birth-time" type="time" />
+                      </label>
+                    </div>
+
+                    <div class="field-grid">
+                      <label class="field">
+                        时区
+                        <input id="field-timezone" type="text" value="8" />
+                      </label>
+                      <label class="field">
+                        出生地
+                        <input id="field-location" type="text" placeholder="例如：江苏南京溧水" />
+                      </label>
+                    </div>
+
+                    <div class="field-grid">
+                      <label class="field">
+                        优先主题
+                        <select id="field-priority">
+                          <option value="完整分析">完整分析</option>
+                          <option value="事业财运">事业财运</option>
+                          <option value="感情关系">感情关系</option>
+                          <option value="未来3年趋势">未来3年趋势</option>
+                        </select>
+                      </label>
+                      <label class="field">
+                        报告语言
+                        <select id="field-report-language">
+                          <option value="auto">跟随输入</option>
+                          <option value="zh-CN">中文</option>
+                          <option value="en-US">English</option>
+                        </select>
+                      </label>
+                    </div>
+                  </section>
+
+                  <div class="controls">
+                    <div class="control-row">
+                      <button id="toggle-advanced" class="ghost-button" type="button">补精确字段</button>
+                    </div>
+                    <div class="control-row">
+                      <button id="logout-button" class="ghost-button" type="button">退出</button>
+                    </div>
+                  </div>
+                </form>
+
+                <section id="progress-shell" class="progress-shell">
+                  <div class="progress-track">
+                    <div id="progress-fill" class="progress-fill"></div>
+                  </div>
+                  <div class="progress-meta">
+                    <span id="progress-label">等待进入流水线</span>
+                    <strong id="progress-value">0%</strong>
+                  </div>
+                  <div id="status-card" class="compact-status">
+                    <div class="status-meta">提交后这里会显示阶段变化、质量门和下载入口。</div>
+                  </div>
+                </section>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <canvas id="orb"></canvas>
+    <div id="bh"></div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+      "use strict";
+      const cvRoot = document.getElementById("cv");
+      const bhEl = document.getElementById("bh");
+      const userAgent = navigator.userAgent || "";
+      const isIOS =
+        /iPhone|iPad|iPod/i.test(userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(userAgent) || isIOS;
+
+      window.mouseX = -200;
+      window.mouseY = -200;
+      window.mouseActive = false;
+
+      function syncViewportFrame() {
+        const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        cvRoot.style.height = `${viewportHeight}px`;
+      }
+
+      function hasWebGL() {
+        try {
+          const canvas = document.createElement("canvas");
+          return Boolean(
+            window.WebGLRenderingContext &&
+              (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
+          );
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function startFallbackStars() {
+        const canvas = document.createElement("canvas");
+        canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
+        cvRoot.appendChild(canvas);
+        const context = canvas.getContext("2d");
+        let width = (canvas.width = window.innerWidth);
+        let height = (canvas.height = window.innerHeight);
+
+        const rng = (() => {
+          let value = 20260320 >>> 0;
+          return () => {
+            value += 0x6d2b79f5;
+            let t = Math.imul(value ^ (value >>> 15), 1 | value);
+            t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        })();
+
+        const stars = Array.from({ length: 1400 }, () => ({
+          x: rng(),
+          y: rng(),
+          z: rng(),
+          sz: 0.15 + Math.pow(rng(), 4) * 2.6,
+          ph: rng() * (Math.PI * 2),
+          tw: 0.3 + rng() * 1.2,
+        }));
+
+        let velX = 0;
+        let velY = 0;
+        let lastTouchX = 0;
+        let lastTouchY = 0;
+
+        function resizeFallback() {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+          syncViewportFrame();
+        }
+
+        window.addEventListener(
+          "mousemove",
+          (event) => {
+            velX += event.movementX * 0.0001;
+            velY += event.movementY * 0.000055;
+            window.mouseX = event.clientX;
+            window.mouseY = event.clientY;
+            window.mouseActive = true;
+          },
+          { passive: true }
+        );
+        window.addEventListener(
+          "touchstart",
+          (event) => {
+            lastTouchX = event.touches[0].clientX;
+            lastTouchY = event.touches[0].clientY;
+            window.mouseX = lastTouchX;
+            window.mouseY = lastTouchY;
+            window.mouseActive = true;
+          },
+          { passive: true }
+        );
+        window.addEventListener(
+          "touchmove",
+          (event) => {
+            velX += (event.touches[0].clientX - lastTouchX) * 0.000085;
+            velY += (event.touches[0].clientY - lastTouchY) * 0.000048;
+            lastTouchX = event.touches[0].clientX;
+            lastTouchY = event.touches[0].clientY;
+            window.mouseX = lastTouchX;
+            window.mouseY = lastTouchY;
+            window.mouseActive = true;
+          },
+          { passive: true }
+        );
+        document.addEventListener("mouseleave", () => {
+          window.mouseActive = false;
+        });
+        window.addEventListener("resize", resizeFallback);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", resizeFallback);
+        }
+        syncViewportFrame();
+
+        const draw = (ms) => {
+          requestAnimationFrame(draw);
+          const time = (ms || 0) * 0.001;
+          velX *= 0.972;
+          velY *= 0.972;
+          context.fillStyle = "#010208";
+          context.fillRect(0, 0, width, height);
+
+          for (const star of stars) {
+            star.x += velX * (0.08 + star.z * 0.92);
+            star.y += velY * (0.08 + star.z * 0.92);
+            if (star.x < 0) star.x += 1;
+            if (star.x > 1) star.x -= 1;
+            if (star.y < 0) star.y += 1;
+            if (star.y > 1) star.y -= 1;
+
+            const twinkle = 0.55 + 0.45 * Math.sin(time * star.tw + star.ph);
+            const alpha = (0.05 + star.z * 0.75) * twinkle;
+            const size = Math.max(0.3, star.sz * (0.2 + star.z * 0.8));
+            const px = star.x * width;
+            const py = star.y * height;
+
+            context.beginPath();
+            context.arc(px, py, size, 0, Math.PI * 2);
+            context.fillStyle = `rgba(210,220,255,${alpha})`;
+            context.fill();
+
+            if (size > 1.2 && alpha > 0.15) {
+              context.save();
+              context.globalAlpha = alpha * 0.35;
+              context.strokeStyle = "#fff";
+              context.lineWidth = 0.35;
+              const arm = size * 4.5;
+              context.beginPath();
+              context.moveTo(px - arm, py);
+              context.lineTo(px + arm, py);
+              context.moveTo(px, py - arm);
+              context.lineTo(px, py + arm);
+              context.stroke();
+              context.restore();
+            }
+          }
+
+          const vignette = context.createRadialGradient(
+            width / 2,
+            height / 2,
+            0,
+            width / 2,
+            height / 2,
+            Math.hypot(width, height) * 0.6
+          );
+          vignette.addColorStop(0.2, "rgba(0,0,0,0)");
+          vignette.addColorStop(1, "rgba(0,0,0,0.75)");
+          context.fillStyle = vignette;
+          context.fillRect(0, 0, width, height);
+        };
+
+        draw();
+      }
+
+      function startSafeFallback() {
+        bhEl.style.display = "none";
+        cvRoot.dataset.backgroundMode = "fallback";
+        startFallbackStars();
+      }
+
+      function startWebGLBackground() {
+      syncViewportFrame();
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x010208);
+      scene.fog = new THREE.FogExp2(0x010208, 0.00022);
+
+      const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.5, 12000);
+      const renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile,
+        powerPreference: isMobile ? "default" : "high-performance",
+      });
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 2));
+      renderer.setClearColor(0x010208, 1);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      cvRoot.appendChild(renderer.domElement);
+
+      const CAM_R = 940;
+      let camTheta = 0;
+      let camPhi = 0.024;
+      let velTheta = 0;
+      let velPhi = 0;
+      const SENS = 0.00048;
+      const DAMP = 0.9745;
+
+      window.addEventListener(
+        "mousemove",
+        (event) => {
+          velTheta += event.movementX * SENS;
+          velPhi -= event.movementY * SENS * 0.55;
+        },
+        { passive: true }
+      );
+
+      let lastTX = 0;
+      let lastTY = 0;
+      window.addEventListener(
+        "touchstart",
+        (event) => {
+          lastTX = event.touches[0].clientX;
+          lastTY = event.touches[0].clientY;
+        },
+        { passive: true }
+      );
+      window.addEventListener(
+        "touchmove",
+        (event) => {
+          velTheta += (event.touches[0].clientX - lastTX) * SENS * 0.8;
+          velPhi -= (event.touches[0].clientY - lastTY) * SENS * 0.45;
+          lastTX = event.touches[0].clientX;
+          lastTY = event.touches[0].clientY;
+        },
+        { passive: true }
+      );
+
+      function stepCamera() {
+        velTheta *= DAMP;
+        velPhi *= DAMP;
+        camTheta += velTheta;
+        camPhi = Math.max(-0.28, Math.min(0.28, camPhi + velPhi));
+        camera.position.set(
+          CAM_R * Math.cos(camPhi) * Math.sin(camTheta),
+          CAM_R * Math.sin(camPhi),
+          CAM_R * Math.cos(camPhi) * Math.cos(camTheta)
+        );
+        camera.lookAt(0, 0, 0);
+      }
+
+      const mouseNDC = { x: 9, y: 9 };
+      let mouseX = -200;
+      let mouseY = -200;
+      let mouseActive = false;
+      function publishMouseState() {
+        window.mouseX = mouseX;
+        window.mouseY = mouseY;
+        window.mouseActive = mouseActive;
+      }
+
+      window.addEventListener(
+        "mousemove",
+        (event) => {
+          mouseNDC.x = (event.clientX / innerWidth) * 2 - 1;
+          mouseNDC.y = -(event.clientY / innerHeight) * 2 + 1;
+          mouseX = event.clientX;
+          mouseY = event.clientY;
+          if (!mouseActive) {
+            mouseActive = true;
+            bhEl.style.opacity = "1";
+          }
+          publishMouseState();
+        },
+        { passive: true }
+      );
+
+      document.addEventListener("mouseleave", () => {
+        mouseActive = false;
+        bhEl.style.opacity = "0";
+        mouseNDC.x = 9;
+        mouseNDC.y = 9;
+        publishMouseState();
+      });
+      publishMouseState();
+
+      function mkRng(seed) {
+        let value = seed >>> 0;
+        return () => {
+          value += 0x6d2b79f5;
+          let t = Math.imul(value ^ (value >>> 15), 1 | value);
+          t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const rnd = mkRng(20260319);
+      const TAU = Math.PI * 2;
+      const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+      const VERT = `
+        uniform float uTime;
+        uniform vec2  uMouse;
+        uniform float uBH;
+        attribute float aSz;
+        attribute float aPh;
+        attribute float aTw;
+        attribute vec3  aCol;
+        varying   vec3  vCol;
+        varying   float vAlpha;
+        varying   float vPS;
+
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          float dep = max(0.5, -mv.z);
+          float sh = 0.018 * sin(uTime * aTw + aPh);
+          float ds = clamp(1600.0 / dep, 0.0, 16.0);
+          float sz = max(0.65, aSz * (1.0 + sh) * ds);
+          vec4 clip = projectionMatrix * mv;
+          vec2 ndc = clip.xy / clip.w;
+
+          vec2 tom = uMouse - ndc;
+          float dist = length(tom);
+          float pull = uBH * 0.032 / (dist * dist + 0.018);
+          pull = clamp(pull, 0.0, 0.90);
+          ndc += tom * pull * 0.42;
+          clip.xy = ndc * clip.w;
+          gl_Position = clip;
+
+          float eat = smoothstep(0.07, 0.003, dist) * clamp(uBH, 0.0, 1.0);
+          float accretion = smoothstep(0.14, 0.05, dist) * (1.0 - smoothstep(0.05, 0.01, dist)) * uBH;
+
+          float finalSz = sz * (1.0 + pull * 1.8) * max(0.0, 1.0 - eat * 0.88);
+          gl_PointSize = finalSz;
+          vPS = finalSz;
+          vCol = aCol;
+          vAlpha = (1.0 + sh * 0.5 + pull * 0.8 + accretion * 4.0) * (1.0 - eat * 0.96);
+        }
+      `;
+
+      const FRAG = `
+        varying vec3  vCol;
+        varying float vAlpha;
+        varying float vPS;
+
+        void main() {
+          vec2 c = gl_PointCoord - 0.5;
+          float d = length(c);
+          if (d > 0.5) discard;
+
+          float halo  = smoothstep(0.50, 0.00, d);
+          float core  = smoothstep(0.13, 0.00, d);
+          float cross = smoothstep(0.38, 0.00, abs(c.x * c.y) * 9.5);
+
+          float sStr = smoothstep(3.5, 10.0, vPS);
+          float spH  = exp(-abs(c.y) * 80.0) * max(0.0, 0.5 - abs(c.x)) * 2.8;
+          float spV  = exp(-abs(c.x) * 80.0) * max(0.0, 0.5 - abs(c.y)) * 2.8;
+          float spD1 = exp(-abs(c.x + c.y) * 55.0) * max(0.0, 0.35 - abs(c.x - c.y)) * 1.8;
+          float spD2 = exp(-abs(c.x - c.y) * 55.0) * max(0.0, 0.35 - abs(c.x + c.y)) * 1.8;
+          float sp = (spH + spV + spD1 + spD2) * sStr;
+
+          vec3 col = vCol * (0.60 + core * 1.70 + cross * 0.09);
+          float a = (halo * 0.44 + core * 1.22 + cross * 0.05 + sp * 0.36) * vAlpha;
+          gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
+        }
+      `;
+
+      const mats = [];
+      function makeMat(bhStrength) {
+        const material = new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: { value: 0 },
+            uMouse: { value: new THREE.Vector2(9, 9) },
+            uBH: { value: bhStrength },
+          },
+          vertexShader: VERT,
+          fragmentShader: FRAG,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        mats.push(material);
+        return material;
+      }
+
+      function buildGeom(stars) {
+        const count = stars.length;
+        const pos = new Float32Array(count * 3);
+        const sz = new Float32Array(count);
+        const ph = new Float32Array(count);
+        const tw = new Float32Array(count);
+        const col = new Float32Array(count * 3);
+        stars.forEach((star, index) => {
+          pos[index * 3] = star[0];
+          pos[index * 3 + 1] = star[1];
+          pos[index * 3 + 2] = star[2];
+          sz[index] = star[3];
+          ph[index] = star[4];
+          tw[index] = star[5];
+          col[index * 3] = star[6];
+          col[index * 3 + 1] = star[7];
+          col[index * 3 + 2] = star[8];
+        });
+        const geom = new THREE.BufferGeometry();
+        geom.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        geom.setAttribute("aSz", new THREE.BufferAttribute(sz, 1));
+        geom.setAttribute("aPh", new THREE.BufferAttribute(ph, 1));
+        geom.setAttribute("aTw", new THREE.BufferAttribute(tw, 1));
+        geom.setAttribute("aCol", new THREE.BufferAttribute(col, 3));
+        return geom;
+      }
+
+      function fibSphere(index, total) {
+        const y = 1 - (index / (total - 1)) * 2;
+        const radius = Math.sqrt(1 - y * y);
+        const theta = GOLDEN_ANGLE * index;
+        return [Math.cos(theta) * radius, y, Math.sin(theta) * radius];
+      }
+
+      function monoGray(size, minSize, maxSize) {
+        const t = Math.max(0, Math.min(1, (size - minSize) / (maxSize - minSize)));
+        const value = 0.03 + t * 0.94 + (rnd() - 0.5) * 0.04;
+        const color = Math.max(0, Math.min(1, value));
+        return [color, color, color];
+      }
+
+      const TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.72, 0.54, 0.28));
+      const tmp = new THREE.Vector3();
+
+      function buildL0() {
+        const stars = [];
+        const minSize = 0.6;
+        const maxSize = 2.0;
+        for (let index = 0; index < 80; index++) {
+          const [ux, uy, uz] = fibSphere(index, 80);
+          const radius = 15 + rnd() * 105;
+          const size = minSize + Math.pow(rnd(), 3.0) * (maxSize - minSize);
+          const [cr, cg, cb] = monoGray(size, minSize, maxSize);
+          stars.push([ux * radius, uy * radius, uz * radius, size, rnd() * TAU, 0.25 + rnd() * 1.15, cr, cg, cb]);
+        }
+        return new THREE.Points(buildGeom(stars), makeMat(1.8));
+      }
+
+      function buildL1() {
+        const stars = [];
+        const minSize = 0.4;
+        const maxSize = 1.8;
+        for (let index = 0; index < 400; index++) {
+          const [ux, uy, uz] = fibSphere(index, 400);
+          const radius = 120 + rnd() * 480;
+          const size = minSize + Math.pow(rnd(), 3.0) * (maxSize - minSize);
+          const [cr, cg, cb] = monoGray(size, minSize, maxSize);
+          stars.push([ux * radius, uy * radius, uz * radius, size, rnd() * TAU, 0.25 + rnd() * 1.15, cr, cg, cb]);
+        }
+        return new THREE.Points(buildGeom(stars), makeMat(1.2));
+      }
+
+      function buildL2() {
+        const stars = [];
+        const minSize = 0.1;
+        const maxSize = 3.5;
+        for (let index = 0; index < 8000; index++) {
+          const [ux, uy, uz] = fibSphere(index, 8000);
+          const radius = 800 + rnd() * 1000;
+          const size = minSize + Math.pow(rnd(), 6.0) * (maxSize - minSize);
+          const [cr, cg, cb] = monoGray(size, minSize, maxSize);
+          stars.push([ux * radius, uy * radius, uz * radius, size, rnd() * TAU, 0.25 + rnd() * 1.15, cr, cg, cb]);
+        }
+        return new THREE.Points(buildGeom(stars), makeMat(0.6));
+      }
+
+      function buildL3() {
+        const stars = [];
+        const minSize = 0.08;
+        const maxSize = 4.0;
+        let count = 0;
+        while (count < 20000) {
+          const lat = Math.asin(2 * rnd() - 1);
+          const lon = rnd() * TAU;
+          const density = Math.pow(0.5 + 0.5 * Math.sin(lon * 2.2 - 0.7), 3.0) * 0.86 + 0.14;
+          if (rnd() > density) continue;
+          const radius = 1600 + rnd() * 1600;
+          const cosLat = Math.cos(lat);
+          const ux = cosLat * Math.cos(lon);
+          const uy = Math.sin(lat) * 0.12;
+          const uz = cosLat * Math.sin(lon);
+          tmp.set(ux * radius, uy * radius, uz * radius).applyQuaternion(TILT);
+          const size = minSize + Math.pow(rnd(), 7.0) * (maxSize - minSize);
+          const [cr, cg, cb] = monoGray(size, minSize, maxSize);
+          stars.push([tmp.x, tmp.y, tmp.z, size, rnd() * TAU, 0.25 + rnd() * 1.15, cr, cg, cb]);
+          count += 1;
+        }
+        for (let gc = 0; gc < 8; gc++) {
+          const [cux, cuy, cuz] = fibSphere(gc * 37, 300);
+          const clusterRadius = 1800 + rnd() * 1200;
+          const cx = cux * clusterRadius;
+          const cy = cuy * clusterRadius;
+          const cz = cuz * clusterRadius;
+          const clusterCount = 200 + Math.floor(rnd() * 300);
+          for (let j = 0; j < clusterCount; j++) {
+            const gx = (rnd() + rnd() + rnd() - 1.5) * 120;
+            const gy = (rnd() + rnd() + rnd() - 1.5) * 120;
+            const gz = (rnd() + rnd() + rnd() - 1.5) * 120;
+            tmp.set(cx + gx, cy + gy, cz + gz).applyQuaternion(TILT);
+            const size = minSize + Math.pow(rnd(), 5.0) * (maxSize * 0.5 - minSize);
+            const [cr, cg, cb] = monoGray(size, minSize, maxSize);
+            stars.push([tmp.x, tmp.y, tmp.z, size, rnd() * TAU, 0.25 + rnd() * 1.15, cr, cg, cb]);
+          }
+        }
+        return new THREE.Points(buildGeom(stars), makeMat(0.4));
+      }
+
+      function buildL4() {
+        const stars = [];
+        const minSize = 0.06;
+        const maxSize = 1.2;
+        for (let index = 0; index < 14000; index++) {
+          const [ux, uy, uz] = fibSphere(index, 14000);
+          const radius = 3200 + rnd() * 3300;
+          const size = minSize + Math.pow(rnd(), 4.0) * (maxSize - minSize);
+          const [cr, cg, cb] = monoGray(size, minSize, maxSize);
+          stars.push([ux * radius, uy * radius, uz * radius, size, rnd() * TAU, 0.25 + rnd() * 1.15, cr, cg, cb]);
+        }
+        return new THREE.Points(buildGeom(stars), makeMat(0.1));
+      }
+
+      function buildL5() {
+        const stars = [];
+        const minSize = 0.04;
+        const maxSize = 0.25;
+        for (let index = 0; index < 24000; index++) {
+          const [ux, uy, uz] = fibSphere(index, 24000);
+          const radius = 6500 + rnd() * 4500;
+          const size = minSize + Math.pow(rnd(), 3.0) * (maxSize - minSize);
+          const [cr, cg, cb] = monoGray(size, minSize, maxSize);
+          stars.push([ux * radius, uy * radius, uz * radius, size, rnd() * TAU, 0.25 + rnd() * 1.15, cr, cg, cb]);
+        }
+        return new THREE.Points(buildGeom(stars), makeMat(0.02));
+      }
+
+      const galGroup = new THREE.Group();
+      scene.add(galGroup);
+      scene.add(buildL0());
+      scene.add(buildL1());
+      galGroup.add(buildL2());
+      galGroup.add(buildL3());
+      scene.add(buildL4());
+      scene.add(buildL5());
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+        stepCamera();
+        bhEl.style.left = `${mouseX}px`;
+        bhEl.style.top = `${mouseY}px`;
+        for (const material of mats) {
+          material.uniforms.uTime.value = elapsed;
+          material.uniforms.uMouse.value.x = mouseNDC.x;
+          material.uniforms.uMouse.value.y = mouseNDC.y;
+        }
+        galGroup.rotation.y = elapsed * 0.0065;
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener("resize", () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 2));
+        syncViewportFrame();
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", () => {
+          syncViewportFrame();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+      }
+      }
+      const shouldUseFallback = isIOS || typeof THREE === "undefined" || !hasWebGL();
+      if (shouldUseFallback) {
+        startSafeFallback();
+      } else {
+        try {
+          startWebGLBackground();
+        } catch (error) {
+          console.warn("WebGL background failed; falling back to 2D stars.", error);
+          cvRoot.innerHTML = "";
+          startSafeFallback();
+        }
+      }
+    </script>
+
+    <script>
+      "use strict";
+
+      const orb = document.getElementById("orb");
+      const ox = orb.getContext("2d");
+      const mainGlass = () => document.querySelector(".main-glass");
+
+      function resizeOrb() {
+        orb.width = window.innerWidth;
+        orb.height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      }
+      resizeOrb();
+      window.addEventListener("resize", resizeOrb);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", resizeOrb);
+      }
+
+      const TAU2 = Math.PI * 2;
+      const pts = Array.from({ length: 80 }, (_, index) => ({
+        angle: (index / 80) * TAU2 + Math.random() * 0.35,
+        normR: 0.3 + Math.random() * 1.5,
+        speed: (0.00015 + Math.random() * 0.00042) * (Math.random() < 0.5 ? 1 : -1),
+        rDrift: (Math.random() - 0.5) * 0.00018,
+        life: Math.random(),
+        lifeSpd: 0.0016 + Math.random() * 0.0032,
+        maxA: 0.055 + Math.random() * 0.165,
+        sz: 0.3 + Math.random() * 1.05,
+        cross: Math.random() < 0.15,
+      }));
+
+      function perimeterPoint(t, rx, ry, rw, rh) {
+        const perimeter = 2 * (rw + rh);
+        let d = t * perimeter;
+        if (d < rw) return [rx + d, ry];
+        d -= rw;
+        if (d < rh) return [rx + rw, ry + d];
+        d -= rh;
+        if (d < rw) return [rx + rw - d, ry + rh];
+        d -= rw;
+        return [rx, ry + rh - d];
+      }
+
+      const borderSparkles = Array.from({ length: 32 }, () => ({
+        t: Math.random(),
+        phase: Math.random() * TAU2,
+        period: 4 + Math.random() * 12,
+        maxA: 0.1 + Math.random() * 0.2,
+        armLen: 6 + Math.random() * 12,
+        diagRatio: 0.45 + Math.random() * 0.2,
+      }));
+
+      const bhParticles = [];
+      const BH_POOL = 60;
+
+      function spawnBHParticle(mx, my) {
+        if (bhParticles.length >= BH_POOL) return;
+        const angle = Math.random() * TAU2;
+        const dist = 80 + Math.random() * 80;
+        bhParticles.push({
+          x: mx + Math.cos(angle) * dist,
+          y: my + Math.sin(angle) * dist,
+          vx: 0,
+          vy: 0,
+          alpha: 0.4 + Math.random() * 0.4,
+          size: 0.5 + Math.random() * 1.3,
+        });
+      }
+
+      let lastFrameTime = 0;
+      function drawOrb(ms) {
+        requestAnimationFrame(drawOrb);
+        const dt = Math.min((ms - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = ms;
+        const width = orb.width;
+        const height = orb.height;
+        const tSec = ms * 0.001;
+        ox.clearRect(0, 0, width, height);
+
+        const element = mainGlass();
+        if (!element) return;
+        const rect = element.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        const hw = rect.width * 0.5;
+        const hh = rect.height * 0.5;
+        const hd = Math.sqrt(hw * hw + hh * hh);
+        const aspectRatio = hh / hw;
+
+        for (const point of pts) {
+          point.angle += point.speed;
+          point.normR += point.rDrift;
+          if (point.normR < 0.25 || point.normR > 1.85) point.rDrift *= -1;
+          point.life += point.lifeSpd;
+          if (point.life >= 1) {
+            point.life = 0;
+            point.maxA = 0.055 + Math.random() * 0.165;
+          }
+
+          const alpha = Math.sin(point.life * Math.PI) * point.maxA;
+          if (alpha < 0.005) continue;
+
+          const radius = point.normR * hd;
+          const px = cx + Math.cos(point.angle) * radius;
+          const py = cy + Math.sin(point.angle) * radius * aspectRatio;
+          if (px < -8 || px > width + 8 || py < -8 || py > height + 8) continue;
+
+          if (point.cross) {
+            const arm = point.sz * 5.2;
+            const dg = arm * (0.45 + Math.random() * 0.2);
+            ox.save();
+            ox.globalAlpha = alpha * 0.48;
+            ox.strokeStyle = "#fff";
+            ox.lineWidth = 0.35;
+            ox.lineCap = "round";
+            ox.beginPath();
+            ox.moveTo(px - arm, py);
+            ox.lineTo(px + arm, py);
+            ox.moveTo(px, py - arm);
+            ox.lineTo(px, py + arm);
+            ox.moveTo(px - dg, py - dg);
+            ox.lineTo(px + dg, py + dg);
+            ox.moveTo(px + dg, py - dg);
+            ox.lineTo(px - dg, py + dg);
+            ox.stroke();
+            ox.restore();
+          }
+          ox.beginPath();
+          ox.arc(px, py, point.sz, 0, TAU2);
+          ox.fillStyle = `rgba(255,255,255,${alpha})`;
+          ox.fill();
+        }
+
+        for (const sparkle of borderSparkles) {
+          const alpha = Math.max(0, Math.sin((tSec / sparkle.period) * TAU2 + sparkle.phase)) * sparkle.maxA;
+          if (alpha < 0.005) continue;
+          const [bx, by] = perimeterPoint(sparkle.t, rect.left, rect.top, rect.width, rect.height);
+          const arm = sparkle.armLen;
+          const dg = arm * sparkle.diagRatio;
+          ox.save();
+          ox.globalAlpha = alpha;
+          ox.strokeStyle = "#fff";
+          ox.lineWidth = 0.35;
+          ox.lineCap = "round";
+          ox.beginPath();
+          ox.moveTo(bx - arm, by);
+          ox.lineTo(bx + arm, by);
+          ox.moveTo(bx, by - arm);
+          ox.lineTo(bx, by + arm);
+          ox.moveTo(bx - dg, by - dg);
+          ox.lineTo(bx + dg, by + dg);
+          ox.moveTo(bx + dg, by - dg);
+          ox.lineTo(bx - dg, by + dg);
+          ox.stroke();
+          ox.restore();
+
+          ox.beginPath();
+          ox.arc(bx, by, 0.6, 0, TAU2);
+          ox.fillStyle = `rgba(255,255,255,${alpha * 0.8})`;
+          ox.fill();
+        }
+
+        const mx = window.mouseX ?? -200;
+        const my = window.mouseY ?? -200;
+        const active = Boolean(window.mouseActive);
+        if (active && dt > 0) {
+          const spawnCount = 1 + (Math.random() < 0.5 ? 1 : 0);
+          for (let index = 0; index < spawnCount; index++) {
+            spawnBHParticle(mx, my);
+          }
+        }
+
+        ox.save();
+        ox.shadowBlur = 3;
+        ox.shadowColor = "rgba(255,255,255,0.8)";
+        for (let index = bhParticles.length - 1; index >= 0; index--) {
+          const particle = bhParticles[index];
+          const dx = mx - particle.x;
+          const dy = my - particle.y;
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+          const force = 1200 / (dist * dist + 1);
+          particle.vx += (dx / dist) * force * dt;
+          particle.vy += (dy / dist) * force * dt;
+          const speed = Math.sqrt(particle.vx * particle.vx + particle.vy * particle.vy);
+          if (speed > 12) {
+            particle.vx = (particle.vx / speed) * 12;
+            particle.vy = (particle.vy / speed) * 12;
+          }
+          particle.x += particle.vx;
+          particle.y += particle.vy;
+          particle.alpha *= 0.96;
+          if (particle.alpha < 0.01 || dist < 3) {
+            bhParticles.splice(index, 1);
+            continue;
+          }
+          ox.beginPath();
+          ox.arc(particle.x, particle.y, particle.size, 0, TAU2);
+          ox.fillStyle = `rgba(255,255,255,${particle.alpha})`;
+          ox.fill();
+        }
+        ox.restore();
+      }
+      requestAnimationFrame(drawOrb);
+    </script>
+
+    <script>
+      "use strict";
+
+      const authState = document.getElementById("auth-state");
+      const loginPanel = document.getElementById("login-panel");
+      const loginPassword = document.getElementById("login-password");
+      const loginButton = document.getElementById("login-button");
+      const loginError = document.getElementById("login-error");
+      const appShell = document.getElementById("app-shell");
+      const dockShell = document.getElementById("dock-shell");
+      const logoutButton = document.getElementById("logout-button");
+      const requestForm = document.getElementById("request-form");
+      const submitButton = document.getElementById("submit-button");
+      const chatInput = document.getElementById("chat-input");
+      const parsedPreview = document.getElementById("parsed-preview");
+      const toggleAdvanced = document.getElementById("toggle-advanced");
+      const advancedFields = document.getElementById("advanced-fields");
+      const statusCard = document.getElementById("status-card");
+      const progressFill = document.getElementById("progress-fill");
+      const progressLabel = document.getElementById("progress-label");
+      const progressValue = document.getElementById("progress-value");
+
+      const fieldName = document.getElementById("field-name");
+      const fieldGender = document.getElementById("field-gender");
+      const fieldBirthDate = document.getElementById("field-birth-date");
+      const fieldBirthTime = document.getElementById("field-birth-time");
+      const fieldTimezone = document.getElementById("field-timezone");
+      const fieldLocation = document.getElementById("field-location");
+      const fieldPriority = document.getElementById("field-priority");
+      const fieldReportLanguage = document.getElementById("field-report-language");
+
+      let currentRequestId = "";
+      let pollTimer = null;
+      let syncingParsedFields = false;
+
+      const managedFields = [fieldName, fieldGender, fieldBirthDate, fieldBirthTime, fieldLocation, fieldPriority];
+
+      function markFieldManual(event) {
+        if (syncingParsedFields) return;
+        event.currentTarget.dataset.manual = "1";
+      }
+
+      managedFields.forEach((field) => {
+        field.addEventListener("input", markFieldManual);
+        field.addEventListener("change", markFieldManual);
+      });
+
+      function syncFieldValue(field, value) {
+        if (!field) return;
+        if (field.dataset.manual === "1") return;
+        field.value = value || "";
+      }
+
+      function computeProgress(snapshot) {
+        const status = snapshot.status || "idle";
+        const currentMode = snapshot.reading_state?.current_mode || "";
+        const map = {
+          summary: 24,
+          volume_1: 46,
+          volume_2: 68,
+          volume_3: 86,
+          follow_up: 94,
+        };
+        if (status === "completed") return 100;
+        if (status === "failed") {
+          if (snapshot.failure_reason === "quality_gate_failed") return 96;
+          return Math.min(map[currentMode] || 18, 96);
+        }
+        if (status === "queued") return 8;
+        if (status === "running" && !currentMode) return 18;
+        return map[currentMode] || 18;
+      }
+
+      function setProgress(snapshot) {
+        const progress = computeProgress(snapshot);
+        const currentMode = snapshot.reading_state?.current_mode || "";
+        const status = snapshot.status || "idle";
+        const failedLabel = snapshot.failure_reason === "quality_gate_failed"
+          ? "报告已生成，但质检未通过"
+          : (currentMode ? `在 ${currentMode} 阶段停止` : "这次生成未完成");
+        const labelMap = {
+          idle: "等待进入流水线",
+          queued: "请求已进入队列",
+          running: currentMode ? `正在生成 ${currentMode}` : "正在启动正式流水线",
+          completed: "最终报告已生成",
+          failed: failedLabel,
+        };
+        progressFill.style.width = `${progress}%`;
+        progressLabel.textContent = labelMap[status] || "正在处理中";
+        progressValue.textContent = `${progress}%`;
+      }
+
+      function setStatusHtml(html) {
+        statusCard.innerHTML = html;
+      }
+
+      function renderEmptyState(message) {
+        setProgress({ status: "idle" });
+        setStatusHtml(`
+          <div class="status-meta">${message}</div>
+        `);
+      }
+
+      function setAuthedUi(authenticated, authEnabled) {
+        if (!authEnabled) {
+          authState.textContent = "入口保护当前关闭，可以直接继续。";
+          loginPanel.classList.add("hidden");
+          appShell.classList.remove("hidden");
+          logoutButton.classList.add("hidden");
+          return;
+        }
+        if (authenticated) {
+          authState.textContent = "入口已打开。现在可以直接提交请求、查看进度和下载报告。";
+          loginPanel.classList.add("hidden");
+          appShell.classList.remove("hidden");
+          logoutButton.classList.remove("hidden");
+        } else {
+          authState.textContent = "先把入口打开，再继续提交请求、查看状态和下载报告。";
+          loginPanel.classList.remove("hidden");
+          appShell.classList.add("hidden");
+          logoutButton.classList.add("hidden");
+        }
+      }
+
+      function pad(value) {
+        return String(value).padStart(2, "0");
+      }
+
+      function normalizeDate(raw) {
+        if (!raw) return "";
+        const match = String(raw).match(/((?:19|20)\d{2})\s*(?:[.\-/]|年)\s*(\d{1,2})\s*(?:[.\-/]|月)\s*(\d{1,2})\s*日?/);
+        if (!match) return "";
+        const year = match[1];
+        const month = pad(match[2]);
+        const day = pad(match[3]);
+        return `${year}-${month}-${day}`;
+      }
+
+      function normalizeTime(raw) {
+        if (!raw) return "";
+        const text = String(raw).replace(/\s+/g, "");
+        let match = text.match(/(\d{1,2})[:：](\d{2})/);
+        if (match) {
+          return `${pad(match[1])}:${pad(match[2])}`;
+        }
+        match = text.match(/(凌晨|早上|上午|中午|下午|傍晚|晚上)?(\d{1,2})点(?:(\d{1,2})分?)?/);
+        if (!match) return "";
+        let hour = Number(match[2]);
+        const minute = Number(match[3] || 0);
+        const meridiem = match[1] || "";
+        if ((meridiem === "下午" || meridiem === "傍晚" || meridiem === "晚上") && hour < 12) {
+          hour += 12;
+        }
+        if (meridiem === "中午" && hour < 11) {
+          hour += 12;
+        }
+        if (meridiem === "凌晨" && hour === 12) {
+          hour = 0;
+        }
+        return `${pad(hour)}:${pad(minute)}`;
+      }
+
+      function inferPriority(text) {
+        const compact = String(text || "").replace(/\s+/g, "");
+        if (!compact) return "完整分析";
+        if (compact.includes("事业") || compact.includes("财运") || compact.includes("工作") || compact.includes("赚钱")) return "事业财运";
+        if (
+          compact.includes("感情") ||
+          compact.includes("关系") ||
+          compact.includes("婚姻") ||
+          compact.includes("伴侣") ||
+          compact.includes("结婚") ||
+          compact.includes("老公") ||
+          compact.includes("老婆") ||
+          compact.includes("配偶") ||
+          compact.includes("正缘") ||
+          compact.includes("桃花")
+        ) return "感情关系";
+        if (compact.includes("未来3年") || compact.includes("三年") || compact.includes("趋势") || compact.includes("流年")) return "未来3年趋势";
+        return "完整分析";
+      }
+
+      function inferInteractionLanguage(text) {
+        return /[\u4e00-\u9fff]/.test(text || "") ? "zh-CN" : "en-US";
+      }
+
+      function extractName(text) {
+        const explicit = text.match(/(?:姓名|名字|name)[：:\s]+([^\s，,。；;]+)/i);
+        if (explicit) return explicit[1];
+        const firstLine = text.split(/\n/).map((line) => line.trim()).find(Boolean) || "";
+        const tokens = firstLine.split(/[\s，,。；;]+/).filter(Boolean);
+        const candidate = tokens[0] || "";
+        if (!candidate || /\d/.test(candidate) || ["男", "女", "姓名", "出生地", "问题"].includes(candidate)) {
+          return "";
+        }
+        return candidate;
+      }
+
+      function extractGender(text) {
+        const explicit = text.match(/(?:性别)[：:\s]*(男|女)/);
+        if (explicit) return explicit[1];
+        const fallback = text.match(/(^|[\s，,。；;])(男|女)(?=$|[\s，,。；;])/);
+        return fallback ? fallback[2] : "";
+      }
+
+      function extractLocation(text) {
+        const explicit = text.match(/(?:出生地|地点|城市|location)[：:\s]*([^\n]+)/i);
+        if (explicit) {
+          return explicit[1].split(/(?:先看|重点|问题|请做|分析|想看|关注|结婚|婚姻|老公|老婆|配偶|正缘|桃花)/)[0].trim();
+        }
+        const lines = String(text)
+          .split(/\n+/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+        const datePattern = /((?:19|20)\d{2})\s*(?:[.\-/]|年)\s*(\d{1,2})\s*(?:[.\-/]|月)\s*(\d{1,2})\s*日?/;
+        const timePattern = /((?:\d{1,2}[:：]\d{2})|(?:凌晨|早上|上午|中午|下午|傍晚|晚上)?\d{1,2}点(?:\d{1,2}分?)?)/;
+        const stopPattern = /(?:先看|重点|问题|请做|分析|想看|关注|我想|帮我|结婚|婚姻|老公|老婆|配偶|正缘|桃花|什么时候|何时|长相|对象)/;
+
+        for (const line of lines) {
+          const dateMatch = line.match(datePattern);
+          const timeMatch = line.match(timePattern);
+          const anchor = timeMatch || dateMatch;
+          if (!anchor) continue;
+          const start = anchor.index + anchor[0].length;
+          const tail = line.slice(start).trim();
+          if (!tail) continue;
+          const candidate = tail.split(stopPattern)[0].trim();
+          if (candidate) {
+            return candidate.replace(/^[，,。；;\s]+/, "").replace(/[，,。；;]+$/, "");
+          }
+        }
+
+        return "";
+      }
+
+      function parsePrompt(raw) {
+        const text = String(raw || "").trim();
+        const date = normalizeDate(text);
+        const time = normalizeTime(text);
+        const parsed = {
+          name: extractName(text),
+          gender: extractGender(text),
+          birth_date: date,
+          birth_time: time,
+          location_name: extractLocation(text),
+          priority: inferPriority(text),
+          interaction_language: inferInteractionLanguage(text),
+        };
+        const preview = [
+          parsed.name ? `姓名：${parsed.name}` : "姓名：未识别",
+          parsed.gender ? `性别：${parsed.gender}` : "性别：未识别",
+          parsed.birth_date ? `出生日期：${parsed.birth_date}` : "出生日期：未识别",
+          parsed.birth_time ? `出生时间：${parsed.birth_time}` : "出生时间：未识别",
+          parsed.location_name ? `出生地：${parsed.location_name}` : "出生地：未识别",
+          `优先主题：${parsed.priority}`,
+        ];
+        return { parsed, preview };
+      }
+
+      function syncParsedPreview() {
+        const { parsed, preview } = parsePrompt(chatInput.value);
+        const recognized = [parsed.name, parsed.gender, parsed.birth_date, parsed.birth_time, parsed.location_name].filter(Boolean);
+        parsedPreview.classList.toggle("is-empty", recognized.length === 0);
+        parsedPreview.innerHTML = preview.map((line) => `<div>${line}</div>`).join("");
+        syncingParsedFields = true;
+        syncFieldValue(fieldName, parsed.name);
+        syncFieldValue(fieldGender, parsed.gender);
+        syncFieldValue(fieldBirthDate, parsed.birth_date);
+        syncFieldValue(fieldBirthTime, parsed.birth_time);
+        syncFieldValue(fieldLocation, parsed.location_name);
+        syncFieldValue(fieldPriority, parsed.priority || "完整分析");
+        syncingParsedFields = false;
+      }
+
+      function explainError(raw) {
+        const text = String(raw || "").trim();
+        const map = {
+          missing_name: "还缺姓名。",
+          missing_birth_date: "还缺出生日期。",
+          missing_birth_time: "还缺出生时间。",
+          missing_location_name: "还缺出生地。",
+          unresolvable_location: "出生地暂时无法定位坐标。请优先填写城市、区县，或补充更清晰的地名。",
+          invalid_password: "入口密码不对。",
+          unauthorized: "请先登录。",
+        };
+        if (map[text]) return map[text];
+        if (text.startsWith("submit_http_")) return `提交失败（${text.replace("submit_http_", "HTTP ")}）。`;
+        if (text.startsWith("status_http_")) return `状态读取失败（${text.replace("status_http_", "HTTP ")}）。`;
+        if (text.startsWith("login_http_")) return `登录失败（${text.replace("login_http_", "HTTP ")}）。`;
+        return text || "发生了未识别的错误。";
+      }
+
+      function buildPayload() {
+        const rawPrompt = chatInput.value.trim();
+        const { parsed } = parsePrompt(rawPrompt);
+        const reportLanguage = fieldReportLanguage.value === "auto" ? "" : fieldReportLanguage.value;
+        const payload = {
+          name: (fieldName.value || parsed.name || "").trim(),
+          gender: (fieldGender.value || parsed.gender || "").trim(),
+          birth_date: (fieldBirthDate.value || parsed.birth_date || "").trim(),
+          birth_time: (fieldBirthTime.value || parsed.birth_time || "").trim(),
+          timezone: (fieldTimezone.value || "8").trim(),
+          location_name: (fieldLocation.value || parsed.location_name || "").trim(),
+          priority: (fieldPriority.value || parsed.priority || "完整分析").trim(),
+          report_language: reportLanguage,
+          interaction_language: parsed.interaction_language,
+          question: rawPrompt || "请做一份完整解读",
+        };
+
+        const missing = [];
+        if (!payload.name) missing.push("姓名");
+        if (!payload.birth_date) missing.push("出生日期");
+        if (!payload.birth_time) missing.push("出生时间");
+        if (!payload.location_name) missing.push("出生地");
+        return { payload, missing };
+      }
+
+      function renderStatus(snapshot) {
+        setProgress(snapshot);
+        const status = snapshot.status || "unknown";
+        const reading = snapshot.reading_state || {};
+        const gateText = snapshot.quality_gate_score
+          ? `Gate ${snapshot.quality_gate_score}/${snapshot.quality_gate_total || "?"}`
+          : "Gate 运行中";
+        const failureBlock = status === "failed"
+          ? `<div class="status-meta">失败原因：${snapshot.failure_detail || explainError(snapshot.failure_reason || snapshot.error || "failed")}</div>`
+          : "";
+        const links = snapshot.download_urls
+          ? `<div class="links">
+               <a href="${snapshot.download_urls.docx}">下载 DOCX</a>
+               <a href="${snapshot.download_urls.markdown}">查看 Markdown</a>
+               <a href="${snapshot.download_urls.acceptance_report}">查看 Gate 报告</a>
+             </div>`
+          : "";
+        setStatusHtml(`
+          <div class="status-pill">${status}</div>
+          <div class="status-meta"><span class="mono">${snapshot.request_id || ""}</span></div>
+          <div class="status-meta">当前阶段：${reading.current_mode || "等待进入流水线"}</div>
+          <div class="status-meta">${gateText}</div>
+          <div class="status-meta">更新时间：${snapshot.updated_at || "-"}</div>
+          ${failureBlock}
+          ${links}
+        `);
+      }
+
+      async function ensureAuthenticated() {
+        const response = await fetch("/api/me", { cache: "no-store" });
+        const payload = await response.json();
+        setAuthedUi(Boolean(payload.authenticated), Boolean(payload.auth_enabled));
+        return payload;
+      }
+
+      async function refreshList() {
+        const response = await fetch("/api/requests", { cache: "no-store" });
+        if (response.status === 401) {
+          await ensureAuthenticated();
+          return;
+        }
+        await response.json();
+      }
+
+      async function fetchStatus(requestId) {
+        const response = await fetch(`/api/requests/${requestId}`, { cache: "no-store" });
+        if (response.status === 401) {
+          await ensureAuthenticated();
+          throw new Error("请先登录");
+        }
+        if (!response.ok) {
+          throw new Error(`status_http_${response.status}`);
+        }
+        const snapshot = await response.json();
+        renderStatus(snapshot);
+        if (snapshot.status === "completed" || snapshot.status === "failed") {
+          if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+          }
+        }
+      }
+
+      toggleAdvanced.addEventListener("click", () => {
+        const hidden = advancedFields.hasAttribute("hidden");
+        if (hidden) {
+          advancedFields.removeAttribute("hidden");
+          toggleAdvanced.textContent = "收起精确字段";
+        } else {
+          advancedFields.setAttribute("hidden", "hidden");
+          toggleAdvanced.textContent = "展开精确字段";
+        }
+      });
+
+      chatInput.addEventListener("input", syncParsedPreview);
+
+      loginButton.addEventListener("click", async () => {
+        loginButton.disabled = true;
+        loginError.textContent = "";
+        try {
+          const response = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: loginPassword.value }),
+          });
+          const result = await response.json();
+          if (!response.ok || !result.ok) {
+            throw new Error(result.error || `login_http_${response.status}`);
+          }
+          loginPassword.value = "";
+          await ensureAuthenticated();
+          await refreshList();
+          renderEmptyState("提交后这里会显示阶段变化和最终下载入口。");
+        } catch (error) {
+          loginError.textContent = `登录失败：${error.message}`;
+        } finally {
+          loginButton.disabled = false;
+        }
+      });
+
+      logoutButton.addEventListener("click", async () => {
+        await fetch("/api/logout", { method: "POST" });
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+        currentRequestId = "";
+        renderEmptyState("入口打开后，这里会开始显示当前进度。");
+        await ensureAuthenticated();
+      });
+
+      requestForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        submitButton.disabled = true;
+        const { payload, missing } = buildPayload();
+        if (missing.length) {
+          setStatusHtml(`
+            <div class="status-pill">missing</div>
+            <div class="status-meta">还缺：${missing.join("、")}。</div>
+          `);
+          if (advancedFields.hasAttribute("hidden")) {
+            advancedFields.removeAttribute("hidden");
+            toggleAdvanced.textContent = "收起精确字段";
+          }
+          submitButton.disabled = false;
+          return;
+        }
+
+        try {
+          const response = await fetch("/api/requests", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (response.status === 401) {
+            await ensureAuthenticated();
+            throw new Error("请先登录");
+          }
+          const result = await response.json();
+          if (!response.ok || !result.ok) {
+            throw new Error(result.error || `submit_http_${response.status}`);
+          }
+          currentRequestId = result.request_id;
+          renderStatus({
+            request_id: currentRequestId,
+            status: "queued",
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          });
+          if (pollTimer) clearInterval(pollTimer);
+          pollTimer = setInterval(() => {
+            fetchStatus(currentRequestId).catch((error) => {
+              setStatusHtml(`<div class="status-pill">error</div><div class="status-meta">${explainError(error.message)}</div>`);
+            });
+          }, 4000);
+          await fetchStatus(currentRequestId);
+          await refreshList();
+        } catch (error) {
+          setStatusHtml(`<div class="status-pill">submit failed</div><div class="status-meta">${explainError(error.message)}</div>`);
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      syncParsedPreview();
+      renderEmptyState("入口打开后，这里会开始显示当前进度。");
+      ensureAuthenticated().then((payload) => {
+        if (payload.authenticated || !payload.auth_enabled) {
+          refreshList();
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+services:
+  jhora-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jhora-web
+    restart: unless-stopped
+    env_file:
+      - .env.local
+    ports:
+      - "${WEB_BIND_HOST:-127.0.0.1}:${WEB_EXPOSE_PORT:-8790}:8790"
+    volumes:
+      - ./out/web_app:/data/requests
+      - ${TRANSIT_EPHEMERIS_HOST_DIR:-./deploy/cloud/ephemeris}:/data/ephemeris:ro
+    environment:
+      PROJECT_ROOT: /app
+      OPENCLAW_WORKSPACE: /app
+      WEB_HOST: 0.0.0.0
+      WEB_PORT: 8790
+      WEB_OUT_ROOT: /data/requests
+      TRANSIT_EPHEMERIS_DIR: /data/ephemeris
+  caddy:
+    image: caddy:2
+    container_name: jhora-caddy
+    restart: unless-stopped
+    profiles: ["proxy"]
+    depends_on:
+      - jhora-web
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      WEB_DOMAIN: ${WEB_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+      UPSTREAM_HOST: jhora-web:8790
+    volumes:
+      - ./deploy/web/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

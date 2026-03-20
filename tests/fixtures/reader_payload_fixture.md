@@ -2,6 +2,8 @@
 
 MODE: summary
 TIME_CONFIDENCE: exact
+INTERACTION_LANGUAGE: en-US
+REPORT_LANGUAGE: en-US
 FOCUS: full-life
 USER_QUESTION: What is the main life pattern?
 

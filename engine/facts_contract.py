@@ -261,18 +261,7 @@ def build_facts_bundle(
 def render_divisional_inventory_lines(inventory: list[dict[str, Any]]) -> list[str]:
     lines = ["## Canonical Divisional Chart Inventory", ""]
     available = [item for item in inventory if item["source_present"]]
-    unavailable = [item for item in inventory if not item["source_present"]]
-    lines.append(
-        "Available charts include: "
-        + ", ".join(f"{item['canonical_id']} {item['display_name']}" for item in available)
-    )
-    if unavailable:
-        lines.append(
-            "Unavailable in this compute run: "
-            + ", ".join(f"{item['canonical_id']} {item['display_name']}" for item in unavailable)
-        )
-    lines.append("")
-    for item in inventory:
+    for item in available:
         lines.append(
             f"- {item['canonical_id']} {item['display_name']} | source_present={str(item['source_present']).lower()} | "
             f"meaning: {item['one_line_meaning']}"

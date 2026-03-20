@@ -1,16 +1,22 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
+import mimetypes
 import os
 import re
 import subprocess
 import sys
 import time
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from urllib import error, request
+
+from language_utils import analyze_language_consistency, extract_language_targets
+from report_assembler import modes_for_requested_run
 
 
 DEFAULT_MODES = ["summary", "volume_1", "volume_2", "volume_3", "follow_up"]
@@ -20,6 +26,7 @@ BASE_URL_POLICY = (
 )
 DEFAULT_MODEL_FALLBACKS = ["gpt-5", "gpt-5.1"]
 DEFAULT_GEMINI_FALLBACKS = ["gemini-2.5-flash", "gemini-2.0-flash"]
+DEFAULT_GEMINI_31_FALLBACKS = ["gemini-3.1-flash-lite-preview"]
 DEFAULT_TOKEN_JSON_PATHS = [
     "access_token",
     "token",
@@ -27,6 +34,17 @@ DEFAULT_TOKEN_JSON_PATHS = [
     "tokens.operator.access_token",
     "tokens.operator.token",
 ]
+DEBUG_DIR = Path(__file__).resolve().parent / "out" / "reader_debug"
+
+ZH_TRANSLATIONS = {
+    "Sun": "太阳",
+    "Moon": "月亮",
+    "Mars": "火星",
+    "Mercury": "水星",
+    "Jupiter": "木星",
+    "Venus": "金星",
+    "Saturn": "土星",
+}
 
 
 def env_or(names: list[str]) -> str:
@@ -82,16 +100,65 @@ def normalize_base_url(base_url: str) -> str:
     return normalized
 
 
+def is_gemini_openai_compat_base(base_url: str) -> bool:
+    return "generativelanguage.googleapis.com" in normalize_base_url(base_url)
+
+
 def update_payload_mode(payload: str, mode: str) -> str:
     if re.search(r"^MODE:\s*.+$", payload, flags=re.MULTILINE):
         return re.sub(r"^MODE:\s*.+$", f"MODE: {mode}", payload, flags=re.MULTILINE)
     return f"MODE: {mode}\n\n{payload}"
 
 
-def build_user_content(prompt_text: str, payload_text: str, mode: str) -> str:
+def _translate_planet_list_to_zh(raw: str) -> str:
+    names = [item.strip() for item in raw.split(",") if item.strip()]
+    return "、".join(ZH_TRANSLATIONS.get(name, name) for name in names)
+
+
+def normalize_report_language_text(text: str, expected_report_language: str) -> str:
+    if expected_report_language != "zh-CN":
+        return text
+
+    normalized = text
+    normalized = normalized.replace(
+        "No strong named Yoga is available in the current compute facts.",
+        "当前计算事实中没有足够强的已命名 Yoga 格局。",
+    )
+
+    def replace_shadbala(match: re.Match[str]) -> str:
+        prefix = match.group(1) or ""
+        strongest = _translate_planet_list_to_zh(match.group(2))
+        weakest = _translate_planet_list_to_zh(match.group(3))
+        suffix = match.group(4) or ""
+        translated = (
+            f"{prefix}Shadbala 显示，本命盘中最强的行星是 {strongest}，"
+            f"最弱的行星是 {weakest}。{suffix}"
+        )
+        return translated
+
+    normalized = re.sub(
+        r"(\*\*)?Shadbala ranks ([A-Za-z,\s]+?) as the strongest planets and ([A-Za-z,\s]+?) as the weakest planets in this chart\.(\*\*)?",
+        replace_shadbala,
+        normalized,
+    )
+    normalized = normalized.replace(
+        "Use these strength scores to weight interpretation: stronger planets deserve more interpretive emphasis, while weaker planets need more caution, support, or remediation in the final reading.",
+        "这些力量分数会直接改变解读权重：更强的行星应当被赋予更高的解释优先级，而较弱的行星则需要更多谨慎、支持与调理建议。",
+    )
+    return normalized
+
+
+def build_user_content(
+    prompt_text: str,
+    payload_text: str,
+    mode: str,
+    *,
+    automated_multi_volume: bool,
+) -> str:
     return (
         "You must follow the system prompt and requested mode exactly.\n"
         f"Requested mode: {mode}\n\n"
+        f"AUTOMATED_MULTI_VOLUME: {'true' if automated_multi_volume else 'false'}\n\n"
         "--- BEGIN PAYLOAD ---\n"
         f"{payload_text.strip()}\n"
         "--- END PAYLOAD ---\n"
@@ -99,7 +166,84 @@ def build_user_content(prompt_text: str, payload_text: str, mode: str) -> str:
     )
 
 
-def parse_fallback_models(args_models: list[str], env_value: str | None) -> list[str]:
+def extract_ephemeris_visual_refs(payload_text: str) -> list[dict[str, str]]:
+    references: list[dict[str, str]] = []
+    for raw_line in payload_text.splitlines():
+        line = raw_line.strip()
+        if not line.startswith("EPHEMERIS_VISUAL_REF:"):
+            continue
+        raw_fields = line.split(":", 1)[1].strip()
+        parsed: dict[str, str] = {}
+        for chunk in raw_fields.split("|"):
+            if "=" not in chunk:
+                continue
+            key, value = chunk.split("=", 1)
+            parsed[key.strip()] = value.strip()
+        if parsed.get("image"):
+            references.append(parsed)
+    return references
+
+
+def image_path_to_data_url(path: str) -> str:
+    file_path = Path(path)
+    mime_type = mimetypes.guess_type(file_path.name)[0] or "image/jpeg"
+    encoded = base64.b64encode(file_path.read_bytes()).decode("ascii")
+    return f"data:{mime_type};base64,{encoded}"
+
+
+def build_gemini_user_message_content(user_content: str, payload_text: str) -> str | list[dict[str, Any]]:
+    references = extract_ephemeris_visual_refs(payload_text)
+    if not references:
+        return user_content
+
+    content: list[dict[str, Any]] = [
+        {
+            "type": "text",
+            "text": (
+                f"{user_content}\n\n"
+                "The attached ephemeris page images are the only authoritative source for transit astronomy. "
+                "Use them for specific transit positions and do not infer or calculate missing transit placements yourself."
+            ),
+        }
+    ]
+    for index, reference in enumerate(references, start=1):
+        date_label = reference.get("date", "")
+        pdf_name = Path(reference.get("pdf", "")).name
+        page_label = reference.get("page", "")
+        content.append(
+            {
+                "type": "text",
+                "text": (
+                    f"Ephemeris reference {index}: target date {date_label}; "
+                    f"source {pdf_name}; page {page_label}."
+                ),
+            }
+        )
+        try:
+            content.append(
+                {
+                    "type": "image_url",
+                    "image_url": {
+                        "url": image_path_to_data_url(reference["image"]),
+                    },
+                }
+            )
+        except Exception as exc:  # noqa: BLE001
+            content.append(
+                {
+                    "type": "text",
+                    "text": f"Warning: failed to attach ephemeris image {reference['image']}: {exc}",
+                }
+            )
+    return content
+
+
+def parse_bool_env(name: str) -> bool:
+    value = os.getenv(name, "").strip().lower()
+    return value in {"1", "true", "yes", "on"}
+
+
+def parse_fallback_models(args_models: list[str], env_value: str | None, *, strict_model: bool = False) -> list[str]:
     out: list[str] = []
     for m in args_models:
         if m and m not in out:
@@ -108,12 +252,18 @@ def parse_fallback_models(args_models: list[str], env_value: str | None) -> list
         for m in [x.strip() for x in env_value.split(",") if x.strip()]:
             if m not in out:
                 out.append(m)
+    if strict_model:
+        return out[:1]
     primary = out[0] if out else ""
     if primary.startswith("gpt-5"):
         for m in DEFAULT_MODEL_FALLBACKS:
             if m not in out:
                 out.append(m)
-    if primary.startswith("gemini-"):
+    if primary.startswith("gemini-3.1"):
+        for m in DEFAULT_GEMINI_31_FALLBACKS:
+            if m not in out:
+                out.append(m)
+    elif primary.startswith("gemini-"):
         for m in DEFAULT_GEMINI_FALLBACKS:
             if m not in out:
                 out.append(m)
@@ -369,8 +519,22 @@ def parse_json_loose(raw: str) -> dict[str, Any]:
                 idx += 1
             if idx >= len(text):
                 break
-            obj, idx = decoder.raw_decode(text, idx)
-            parsed.append(obj)
+            try:
+                obj, idx = decoder.raw_decode(text, idx)
+                parsed.append(obj)
+            except json.JSONDecodeError:
+                next_object = [pos for pos in (text.find("{", idx + 1), text.find("[", idx + 1)) if pos != -1]
+                if not next_object:
+                    break
+                idx = min(next_object)
+
+        if not parsed:
+            for start in [pos for pos, ch in enumerate(text) if ch in "{["]:
+                try:
+                    obj, _ = decoder.raw_decode(text, start)
+                except json.JSONDecodeError:
+                    continue
+                parsed.append(obj)
 
         for obj in reversed(parsed):
             if isinstance(obj, dict) and any(key in obj for key in ("choices", "output", "content")):
@@ -460,7 +624,11 @@ def _curl_chat_fallback(
     temperature: float,
     timeout: int = 60,
 ) -> tuple[str, dict[str, Any]]:
-    url = normalize_base_url(base_url) + "/v1/chat/completions"
+    normalized_base = normalize_base_url(base_url)
+    if is_gemini_openai_compat_base(normalized_base):
+        url = normalized_base + "/chat/completions"
+    else:
+        url = normalized_base + "/v1/chat/completions"
     body = json.dumps(
         {
             "model": model,
@@ -500,7 +668,13 @@ def _curl_chat_fallback(
     if proc.returncode != 0:
         raise RuntimeError(f"curl_exit_{proc.returncode}: {proc.stderr.strip()[:400]}")
 
-    payload = parse_json_loose(proc.stdout)
+    try:
+        payload = parse_json_loose(proc.stdout)
+    except Exception as exc:  # noqa: BLE001
+        DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+        raw_path = DEBUG_DIR / f"curl_parse_failure_{datetime.now().strftime('%Y%m%d-%H%M%S')}.txt"
+        raw_path.write_text(proc.stdout, encoding="utf-8", errors="ignore")
+        raise RuntimeError(f"{exc} [raw_saved={raw_path}]") from exc
     choices = payload.get("choices") or []
     if not choices:
         raise RuntimeError(f"curl_empty_choices: {json.dumps(payload)[:500]}")
@@ -532,17 +706,55 @@ def run_mode(
     retries: int,
     backoff: float,
     verbose: bool,
+    automated_multi_volume: bool,
 ) -> tuple[str, dict[str, Any]]:
     user_payload = update_payload_mode(payload_text, mode)
-    user_content = build_user_content(prompt_text, user_payload, mode)
+    user_content = build_user_content(
+        prompt_text,
+        user_payload,
+        mode,
+        automated_multi_volume=automated_multi_volume,
+    )
+    gemini_user_content = build_gemini_user_message_content(user_content, user_payload)
 
     errors: list[dict[str, Any]] = []
     fallback_messages = [
         {"role": "system", "content": prompt_text},
-        {"role": "user", "content": user_content},
+        {"role": "user", "content": gemini_user_content},
     ]
 
     for model in models:
+        if is_gemini_openai_compat_base(base_url):
+            try:
+                text, fb_meta = _curl_chat_fallback(
+                    base_url=base_url,
+                    auth_secret=auth_secret,
+                    use_x_api_key=use_x_api_key,
+                    model=model,
+                    messages=fallback_messages,
+                    temperature=temperature,
+                    timeout=timeout,
+                )
+                meta = {
+                    "mode": mode,
+                    "model": model,
+                    "endpoint": fb_meta["endpoint"],
+                    "api_kind": fb_meta["api_kind"],
+                    "status": fb_meta["http_status"],
+                    "generated_at": int(time.time()),
+                }
+                return text, meta
+            except Exception as e:  # noqa: BLE001
+                errors.append(
+                    {
+                        "model": model,
+                        "endpoint": normalize_base_url(base_url) + "/chat/completions",
+                        "api_kind": "curl-chat-fallback",
+                        "status": None,
+                        "error": str(e),
+                    }
+                )
+                continue
         for call in candidate_calls(base_url, model, prompt_text, user_content, max_tokens, temperature):
             result = run_attempt(call, auth_secret, use_x_api_key, timeout, retries, backoff)
             if verbose:
@@ -615,11 +827,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--token-json-path", action="append", default=[], help="JSON path to extract a token from token-file/token-command output (repeatable)")
     p.add_argument("--model", default=env_or(["READER_MODEL", "OPENAI_MODEL"]), help="Primary model")
     p.add_argument("--fallback-model", action="append", default=[], help="Fallback model (repeatable)")
-    p.add_argument("--max-tokens", type=int, default=int(os.getenv("READER_MAX_TOKENS", "2800")))
+    p.add_argument("--max-tokens", type=int, default=int(os.getenv("READER_MAX_TOKENS", "12000")))
     p.add_argument("--temperature", type=float, default=float(os.getenv("READER_TEMPERATURE", "0.6")))
     p.add_argument("--timeout", type=int, default=int(os.getenv("READER_TIMEOUT", "90")))
     p.add_argument("--retries", type=int, default=int(os.getenv("READER_RETRIES", "1")))
     p.add_argument("--backoff", type=float, default=float(os.getenv("READER_BACKOFF", "1.3")))
+    p.add_argument("--strict-model", action="store_true", help="Disable default model fallback and use only the explicitly requested model")
     p.add_argument("--verbose", action="store_true")
     p.add_argument("--dry-run", action="store_true", help="Validate inputs and print plan without API call")
     return p.parse_args()
@@ -652,9 +865,15 @@ def main() -> None:
 
     payload_text = read_text(args.payload)
     prompt_text = read_text(args.prompt)
-    models = parse_fallback_models([args.model] + (args.fallback_model or []), os.getenv("READER_FALLBACK_MODELS"))
+    _, expected_report_language = extract_language_targets(payload_text)
+    strict_model = args.strict_model or parse_bool_env("READER_STRICT_MODEL")
+    models = parse_fallback_models(
+        [args.model] + (args.fallback_model or []),
+        os.getenv("READER_FALLBACK_MODELS"),
+        strict_model=strict_model,
+    )
 
-    modes = DEFAULT_MODES if args.mode == "all" else [args.mode]
+    modes = modes_for_requested_run(requested_mode=args.mode, payload_text=payload_text)
 
     plan = {
         "payload": str(Path(args.payload)),
@@ -666,6 +885,7 @@ def main() -> None:
         "base_url": normalize_base_url(args.base_url),
         "base_url_policy": BASE_URL_POLICY,
         "auth_mode": "bearer_token" if bearer_token else "api_key",
+        "strict_model": strict_model,
     }
 
     if args.dry_run:
@@ -706,9 +926,25 @@ def main() -> None:
                 retries=args.retries,
                 backoff=args.backoff,
                 verbose=args.verbose,
+                automated_multi_volume=args.mode == "all",
             )
+            text = normalize_report_language_text(text, expected_report_language)
+            language_check = analyze_language_consistency(text, expected_report_language)
+            if not language_check["ok"]:
+                raise RuntimeError(
+                    json.dumps(
+                        {
+                            "message": "reader_output_language_mismatch",
+                            "expected_language": expected_report_language,
+                            "language_check": language_check,
+                        },
+                        ensure_ascii=False,
+                    )
+                )
             output_file = outdir / f"reading_{mode}.md"
             meta_file = outdir / f"reading_{mode}.meta.json"
+            meta["expected_report_language"] = expected_report_language
+            meta["language_check"] = language_check
 
             write_text(str(output_file), text.strip() + "\n")
             write_text(str(meta_file), json.dumps(meta, ensure_ascii=False, indent=2) + "\n")

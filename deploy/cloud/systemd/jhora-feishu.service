@@ -1,0 +1,16 @@
+[Unit]
+Description=JHora Feishu Webhook Server
+After=network.target
+
+[Service]
+Type=simple
+User=jhora
+WorkingDirectory=/opt/jhora-operator-pack
+EnvironmentFile=/opt/jhora-operator-pack/.env.local
+ExecStart=/opt/jhora-operator-pack/scripts/run_feishu_real.sh --env-file /opt/jhora-operator-pack/.env.local
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
