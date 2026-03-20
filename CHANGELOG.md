@@ -7,6 +7,23 @@ This repository now follows a simple release rule:
 - every releasable update must bump `VERSION`
 - every releasable update must add a matching changelog entry
 
+## 1.1.6 - 2026-03-21
+
+### Changed
+- Rebuilt the recognized-info area into a product-style summary card instead of a dense key-value table.
+- Strengthened action hierarchy so the primary submit flow is visually dominant and auxiliary actions no longer compete with it.
+- Added a smooth progress renderer with a live star shimmer endpoint and a countdown ETA beneath the progress bar.
+- Refined workspace language and layout so the preview, fields, and progress areas read as one guided flow instead of a cramped tool stack.
+
+## 1.1.5 - 2026-03-20
+
+### Fixed
+- Removed the duplicate parsed preview node so the work area no longer depends on invalid duplicated IDs.
+
+### Changed
+- Reworked the GUI tabs into a lighter workspace navigation strip instead of three equal-width pills forced into the same row.
+- Grouped tabs and panels inside a dedicated workspace container so the preview, fields, and progress sections read as one area instead of a cramped stack.
+
 ## 1.1.4 - 2026-03-20
 
 ### Fixed
@@ -17,15 +34,6 @@ This repository now follows a simple release rule:
 ### Changed
 - Refactored the main portal into a chat composer plus GUI work tabs for recognized fields, precise fields, and generation progress.
 - Reworked narrow-screen actions so the primary submit action, utility buttons, and work tabs no longer crowd each other.
-
-## 1.1.5 - 2026-03-20
-
-### Fixed
-- Removed the duplicate parsed preview node so the work area no longer depends on invalid duplicated IDs.
-
-### Changed
-- Reworked the GUI tabs into a lighter workspace navigation strip instead of three equal-width pills forced into the same row.
-- Grouped tabs and panels inside a dedicated workspace container so the preview, fields, and progress sections read as one area instead of a cramped stack.
 
 ## 1.1.3 - 2026-03-20
 

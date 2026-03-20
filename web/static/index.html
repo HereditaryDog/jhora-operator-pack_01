@@ -362,7 +362,7 @@
       }
 
       .workspace-copy {
-        color: rgba(255, 255, 255, 0.76);
+        color: rgba(255, 255, 255, 0.72);
         font-size: 0.8rem;
         line-height: 1.65;
       }
@@ -370,7 +370,7 @@
       .portal-tabs {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 10px;
         align-items: center;
       }
 
@@ -379,10 +379,10 @@
         min-width: 0;
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(255, 255, 255, 0.032);
-        color: rgba(255, 255, 255, 0.68);
-        padding: 9px 14px;
-        font-size: 0.74rem;
+        background: rgba(255, 255, 255, 0.025);
+        color: rgba(255, 255, 255, 0.62);
+        padding: 8px 14px;
+        font-size: 0.73rem;
         letter-spacing: 0.04em;
         line-height: 1;
         white-space: nowrap;
@@ -416,7 +416,7 @@
         display: grid;
       }
 
-      .utility-actions {
+      .secondary-actions {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
@@ -425,7 +425,7 @@
 
       .action-stack {
         display: grid;
-        gap: 14px;
+        gap: 16px;
       }
 
       .action-stack .primary-button {
@@ -433,8 +433,9 @@
       }
 
       .pill-select,
-      .ghost-button,
-      .primary-button {
+      .primary-button,
+      .secondary-button,
+      .tertiary-button {
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.12);
         background: rgba(255, 255, 255, 0.045);
@@ -470,14 +471,40 @@
         cursor: wait;
       }
 
-      .ghost-button {
+      .secondary-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .secondary-button {
         cursor: pointer;
         touch-action: manipulation;
-        padding: 10px 16px;
+        padding: 11px 16px;
         font-size: 0.78rem;
-        color: rgba(255, 255, 255, 0.8);
-        background: rgba(255, 255, 255, 0.03);
-        border-color: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.86);
+        background: rgba(255, 255, 255, 0.055);
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+
+      .secondary-button:hover {
+        background: rgba(255, 255, 255, 0.075);
+      }
+
+      .tertiary-button {
+        cursor: pointer;
+        touch-action: manipulation;
+        padding: 11px 16px;
+        font-size: 0.76rem;
+        color: rgba(255, 255, 255, 0.62);
+        background: rgba(255, 255, 255, 0.018);
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+
+      .tertiary-button:hover {
+        color: rgba(255, 255, 255, 0.78);
+        border-color: rgba(255, 255, 255, 0.12);
       }
 
       .inline-note,
@@ -524,28 +551,108 @@
         font-size: 0.84rem;
         line-height: 1.68;
         display: grid;
-        gap: 10px;
+        gap: 14px;
       }
 
-      .preview-row {
+      .summary-card {
         display: grid;
-        grid-template-columns: 92px minmax(0, 1fr);
-        gap: 12px;
+        gap: 14px;
+      }
+
+      .summary-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
         align-items: start;
       }
 
-      .preview-key {
-        color: rgba(255, 255, 255, 0.56);
-        letter-spacing: 0.04em;
+      .summary-kicker {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.68rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
       }
 
-      .preview-value {
+      .summary-title {
+        color: rgba(255, 255, 255, 0.97);
+        font-size: 1rem;
+        line-height: 1.35;
+        font-weight: 600;
+      }
+
+      .summary-subtitle {
+        color: rgba(255, 255, 255, 0.64);
+        font-size: 0.8rem;
+        line-height: 1.65;
+      }
+
+      .summary-coverage {
+        flex: 0 0 auto;
+        padding: 7px 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.74rem;
+        letter-spacing: 0.05em;
+      }
+
+      .summary-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .summary-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.76rem;
+        line-height: 1;
+      }
+
+      .summary-badge strong {
+        color: rgba(255, 255, 255, 0.56);
+        font-weight: 500;
+      }
+
+      .summary-note {
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.025);
+        padding: 12px 14px;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 0.8rem;
+        line-height: 1.7;
+      }
+
+      .summary-note strong {
         color: rgba(255, 255, 255, 0.96);
-        word-break: break-word;
+      }
+
+      .summary-state {
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 0.78rem;
+        line-height: 1.6;
+      }
+
+      .summary-missing {
+        color: rgba(255, 255, 255, 0.58);
+        font-size: 0.78rem;
+        line-height: 1.62;
+      }
+
+      .summary-missing strong {
+        color: rgba(255, 255, 255, 0.84);
       }
 
       .parsed-preview.is-empty {
-        display: none;
+        opacity: 0.92;
       }
 
       .advanced-fields {
@@ -580,14 +687,14 @@
 
       .progress-shell {
         display: grid;
-        gap: 14px;
+        gap: 12px;
         padding-top: 4px;
       }
 
       .progress-track {
         position: relative;
         width: 100%;
-        height: 6px;
+        height: 8px;
         border-radius: 999px;
         overflow: hidden;
         background: rgba(255, 255, 255, 0.08);
@@ -599,14 +706,34 @@
       .progress-fill {
         position: absolute;
         inset: 0 auto 0 0;
-        width: 0%;
+        width: 100%;
         border-radius: inherit;
         background:
           linear-gradient(90deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.96) 52%, rgba(255, 255, 255, 0.72));
         box-shadow:
           0 0 12px rgba(255, 255, 255, 0.34),
           0 0 26px rgba(255, 255, 255, 0.16);
-        transition: width 0.55s ease;
+        transform-origin: left center;
+        transform: scaleX(0);
+        will-change: transform;
+      }
+
+      .progress-spark {
+        position: absolute;
+        top: 50%;
+        left: 0%;
+        width: 14px;
+        height: 14px;
+        border-radius: 999px;
+        transform: translate(-50%, -50%);
+        background:
+          radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.88) 28%, rgba(255, 255, 255, 0) 72%);
+        box-shadow:
+          0 0 8px rgba(255, 255, 255, 0.88),
+          0 0 18px rgba(255, 255, 255, 0.46),
+          0 0 28px rgba(255, 255, 255, 0.22);
+        animation: progressSparkle 1.8s ease-in-out infinite;
+        pointer-events: none;
       }
 
       .progress-meta {
@@ -621,6 +748,33 @@
 
       .progress-meta strong {
         color: rgba(255, 255, 255, 0.9);
+        font-weight: 600;
+      }
+
+      .progress-eta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: rgba(255, 255, 255, 0.74);
+        font-size: 0.78rem;
+        line-height: 1.5;
+      }
+
+      .eta-star {
+        display: inline-flex;
+        width: 18px;
+        height: 18px;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.96);
+        text-shadow:
+          0 0 8px rgba(255, 255, 255, 0.9),
+          0 0 16px rgba(255, 255, 255, 0.48);
+        animation: etaPulse 2.4s ease-in-out infinite;
+      }
+
+      .eta-text strong {
+        color: rgba(255, 255, 255, 0.94);
         font-weight: 600;
       }
 
@@ -696,6 +850,28 @@
         display: none !important;
       }
 
+      @keyframes progressSparkle {
+        0%, 100% {
+          opacity: 0.62;
+          transform: translate(-50%, -50%) scale(0.9);
+        }
+        50% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.14);
+        }
+      }
+
+      @keyframes etaPulse {
+        0%, 100% {
+          opacity: 0.62;
+          transform: scale(0.9);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.08);
+        }
+      }
+
       @keyframes liquidShift {
         0% {
           opacity: 0.5;
@@ -737,12 +913,13 @@
       }
 
       @media (max-width: 560px) {
-        .utility-actions {
+        .secondary-actions {
           grid-template-columns: 1fr;
         }
 
         .primary-button,
-        .ghost-button {
+        .secondary-button,
+        .tertiary-button {
           width: 100%;
           min-width: 0;
         }
@@ -767,9 +944,9 @@
           display: none;
         }
 
-        .preview-row {
+        .summary-head {
+          display: grid;
           grid-template-columns: 1fr;
-          gap: 6px;
         }
       }
 
@@ -826,8 +1003,8 @@
 
                   <section class="workspace-shell">
                     <div class="workspace-meta">
-                      <div class="workspace-kicker">Workspace</div>
-                      <div class="workspace-copy">把识别结果、可修正字段和当前生成进度分开查看，不再挤在同一层。</div>
+                      <div class="workspace-kicker">工作区</div>
+                      <div class="workspace-copy">先看识别摘要，再决定要不要补精确字段；进度会单独留在右侧这一层，不再和输入区挤在一起。</div>
                     </div>
 
                     <div class="portal-tabs" role="tablist" aria-label="工作区切换">
@@ -908,13 +1085,18 @@
                       <section id="progress-shell" class="progress-shell">
                         <div class="progress-track">
                           <div id="progress-fill" class="progress-fill"></div>
+                          <span id="progress-spark" class="progress-spark"></span>
                         </div>
                         <div class="progress-meta">
                           <span id="progress-label">等待开始</span>
                           <strong id="progress-value">0%</strong>
                         </div>
+                        <div id="progress-eta" class="progress-eta">
+                          <span class="eta-star" aria-hidden="true">✦</span>
+                          <span class="eta-text">预计还需 <strong id="progress-eta-value">--:--</strong></span>
+                        </div>
                         <div id="status-card" class="compact-status">
-                          <div class="status-meta">提交后，这里会显示当前进度和报告下载入口。</div>
+                          <div class="status-meta">提交后，这里会持续更新当前进度；完成后会直接给出报告入口。</div>
                         </div>
                       </section>
                     </section>
@@ -923,9 +1105,9 @@
 
                   <div class="action-stack">
                     <button id="submit-button" class="primary-button" type="submit">开始生成</button>
-                    <div class="utility-actions">
-                      <button id="toggle-advanced" class="ghost-button" type="button">打开精确字段</button>
-                      <button id="logout-button" class="ghost-button" type="button">退出</button>
+                    <div class="secondary-actions">
+                      <button id="toggle-advanced" class="secondary-button" type="button">打开精确字段</button>
+                      <button id="logout-button" class="tertiary-button" type="button">退出</button>
                     </div>
                   </div>
                 </form>
@@ -936,7 +1118,7 @@
       </div>
     </div>
 
-    <div id="version-badge" class="version-badge">v1.1.5</div>
+    <div id="version-badge" class="version-badge">v1.1.6</div>
 
     <canvas id="orb"></canvas>
     <div id="bh"></div>
@@ -1755,8 +1937,10 @@
       const advancedFields = document.getElementById("advanced-fields");
       const statusCard = document.getElementById("status-card");
       const progressFill = document.getElementById("progress-fill");
+      const progressSpark = document.getElementById("progress-spark");
       const progressLabel = document.getElementById("progress-label");
       const progressValue = document.getElementById("progress-value");
+      const progressEtaValue = document.getElementById("progress-eta-value");
       const versionBadge = document.getElementById("version-badge");
 
       const fieldName = document.getElementById("field-name");
@@ -1769,7 +1953,7 @@
       const fieldReportLanguage = document.getElementById("field-report-language");
       const tabButtons = Array.from(document.querySelectorAll("[data-tab]"));
       const tabPanels = Array.from(document.querySelectorAll("[data-panel]"));
-      const APP_VERSION = "v1.1.5";
+      const APP_VERSION = "v1.1.6";
       const STORAGE_PREFIX = "jhora-web";
       const STORAGE_KEYS = {
         draft: `${STORAGE_PREFIX}:draft`,
@@ -1782,8 +1966,24 @@
       let latestSnapshot = null;
       let pollTimer = null;
       let syncingParsedFields = false;
+      let visualProgress = 0;
+      let targetProgress = 0;
+      let progressAnimFrame = null;
+      let currentEtaSeconds = null;
+      let etaTimer = null;
+      let livePhaseState = null;
+      let phaseModeObserved = "";
 
       const managedFields = [fieldName, fieldGender, fieldBirthDate, fieldBirthTime, fieldLocation, fieldPriority];
+      const PROGRESS_PHASES = {
+        idle: { min: 0, max: 0, duration: 0 },
+        queued: { min: 6, max: 16, duration: 45 },
+        summary: { min: 18, max: 34, duration: 120 },
+        volume_1: { min: 34, max: 56, duration: 210 },
+        volume_2: { min: 56, max: 78, duration: 210 },
+        volume_3: { min: 78, max: 94, duration: 210 },
+        follow_up: { min: 94, max: 98, duration: 90 },
+      };
 
       function markFieldManual(event) {
         if (syncingParsedFields) return;
@@ -1885,6 +2085,7 @@
         writeStorage(STORAGE_KEYS.request, {
           request_id: snapshot.request_id,
           snapshot,
+          ui_progress: Math.round(Math.max(visualProgress, targetProgress, 0)),
           saved_at: new Date().toISOString(),
         });
       }
@@ -1920,36 +2121,139 @@
         field.value = value || "";
       }
 
-      function computeProgress(snapshot) {
-        const status = snapshot.status || "idle";
-        const currentMode = snapshot.reading_state?.current_mode || "";
-        const map = {
-          summary: 24,
-          volume_1: 46,
-          volume_2: 68,
-          volume_3: 86,
-          follow_up: 94,
-        };
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        }[char]));
+      }
+
+      function getPhaseKey(snapshot) {
+        const status = snapshot?.status || "idle";
+        if (status === "completed") return "completed";
+        if (status === "failed") return "failed";
+        if (status === "queued") return "queued";
+        if (status === "running") return snapshot?.reading_state?.current_mode || "summary";
+        return "idle";
+      }
+
+      function syncLivePhaseState(snapshot) {
+        const phaseKey = getPhaseKey(snapshot);
+        const requestId = snapshot?.request_id || currentRequestId || "";
+        if (!requestId) {
+          livePhaseState = null;
+          phaseModeObserved = "";
+          return;
+        }
+        if (!livePhaseState || livePhaseState.request_id !== requestId || phaseModeObserved !== phaseKey) {
+          livePhaseState = {
+            request_id: requestId,
+            phase_key: phaseKey,
+            started_at_ms: Date.now(),
+          };
+          phaseModeObserved = phaseKey;
+        }
+      }
+
+      function estimateProgress(snapshot) {
+        const status = snapshot?.status || "idle";
         if (status === "completed") return 100;
         if (status === "failed") {
-          const gateScore = Number(snapshot.quality_gate_score || 0);
-          const gateTotal = Number(snapshot.quality_gate_total || 0);
-          const modeProgress = map[currentMode] || 18;
-          if (gateScore > 0 && gateTotal > 0) {
-            return Math.min(98, Math.max(modeProgress, Math.round((gateScore / gateTotal) * 100)));
-          }
+          const currentMode = snapshot?.reading_state?.current_mode || "";
+          const phase = PROGRESS_PHASES[currentMode] || PROGRESS_PHASES.summary;
           if (snapshot.docx_path || snapshot.report_path) {
-            return Math.max(modeProgress, 92);
+            return Math.max(phase.max, 96);
           }
-          return modeProgress;
+          return Math.max(phase.min, 22);
         }
-        if (status === "queued") return 8;
-        if (status === "running" && !currentMode) return 18;
-        return map[currentMode] || 18;
+        const phaseKey = getPhaseKey(snapshot);
+        const phase = PROGRESS_PHASES[phaseKey] || PROGRESS_PHASES.summary;
+        if (!livePhaseState || livePhaseState.phase_key !== phaseKey) {
+          syncLivePhaseState(snapshot);
+        }
+        const elapsedSeconds = Math.max(0, (Date.now() - (livePhaseState?.started_at_ms || Date.now())) / 1000);
+        const ratio = phase.duration > 0 ? Math.min(0.985, elapsedSeconds / phase.duration) : 0;
+        return phase.min + (phase.max - phase.min) * ratio;
+      }
+
+      function formatEta(seconds) {
+        if (seconds == null) return "--:--";
+        if (seconds <= 0) return "即将完成";
+        const total = Math.max(0, Math.round(seconds));
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.floor((total % 3600) / 60);
+        const secs = total % 60;
+        if (hours > 0) return `${pad(hours)}:${pad(minutes)}:${pad(secs)}`;
+        return `${pad(minutes)}:${pad(secs)}`;
+      }
+
+      function estimateRemainingSeconds(snapshot) {
+        const status = snapshot?.status || "idle";
+        if (status === "completed") return 0;
+        if (status === "failed") return null;
+        const order = ["queued", "summary", "volume_1", "volume_2", "volume_3", "follow_up"];
+        const phaseKey = getPhaseKey(snapshot);
+        const currentIndex = order.indexOf(phaseKey);
+        if (currentIndex === -1) return 0;
+        const phase = PROGRESS_PHASES[phaseKey] || PROGRESS_PHASES.summary;
+        const elapsedSeconds = Math.max(0, (Date.now() - (livePhaseState?.started_at_ms || Date.now())) / 1000);
+        let remaining = Math.max(0, phase.duration - elapsedSeconds);
+        for (let index = currentIndex + 1; index < order.length; index += 1) {
+          remaining += PROGRESS_PHASES[order[index]].duration;
+        }
+        return remaining;
+      }
+
+      function animateProgress() {
+        if (progressAnimFrame) cancelAnimationFrame(progressAnimFrame);
+        const tick = () => {
+          const diff = targetProgress - visualProgress;
+          if (Math.abs(diff) < 0.08) {
+            visualProgress = targetProgress;
+          } else {
+            visualProgress += diff * 0.085;
+          }
+          const clamped = Math.max(0, Math.min(100, visualProgress));
+          progressFill.style.transform = `scaleX(${clamped / 100})`;
+          progressSpark.style.left = `${clamped}%`;
+          progressValue.textContent = `${Math.round(clamped)}%`;
+          if (Math.abs(targetProgress - visualProgress) >= 0.08) {
+            progressAnimFrame = requestAnimationFrame(tick);
+          } else {
+            progressAnimFrame = null;
+          }
+        };
+        progressAnimFrame = requestAnimationFrame(tick);
+      }
+
+      function updateEta(snapshot) {
+        currentEtaSeconds = estimateRemainingSeconds(snapshot);
+        progressEtaValue.textContent = formatEta(currentEtaSeconds);
+        if (etaTimer) clearInterval(etaTimer);
+        if ((snapshot?.status || "idle") === "running" || (snapshot?.status || "idle") === "queued") {
+          etaTimer = setInterval(() => {
+            if (currentEtaSeconds == null) return;
+            currentEtaSeconds = Math.max(0, currentEtaSeconds - 1);
+            progressEtaValue.textContent = formatEta(currentEtaSeconds);
+          }, 1000);
+        } else {
+          etaTimer = null;
+        }
       }
 
       function setProgress(snapshot) {
-        const progress = computeProgress(snapshot);
+        syncLivePhaseState(snapshot);
+        const storedRequest = loadRequestState();
+        const storedProgress =
+          storedRequest?.request_id === snapshot?.request_id ? Number(storedRequest.ui_progress || 0) : 0;
+        if (storedProgress > visualProgress) {
+          visualProgress = storedProgress;
+        }
+        targetProgress = Math.max(storedProgress, estimateProgress(snapshot));
+        animateProgress();
         const currentMode = snapshot.reading_state?.current_mode || "";
         const status = snapshot.status || "idle";
         const phaseLabelMap = {
@@ -1970,9 +2274,8 @@
         if (snapshot.transport_warning && !["completed", "failed"].includes(status)) {
           label = "连接短暂中断，正在恢复进度";
         }
-        progressFill.style.width = `${progress}%`;
         progressLabel.textContent = label;
-        progressValue.textContent = `${progress}%`;
+        updateEta(snapshot);
       }
 
       function setStatusHtml(html) {
@@ -2135,32 +2438,50 @@
           priority: inferPriority(text),
           interaction_language: inferInteractionLanguage(text),
         };
-        const preview = [
-          parsed.name ? `姓名：${parsed.name}` : "姓名：未识别",
-          parsed.gender ? `性别：${parsed.gender}` : "性别：未识别",
-          parsed.birth_date ? `出生日期：${parsed.birth_date}` : "出生日期：未识别",
-          parsed.birth_time ? `出生时间：${parsed.birth_time}` : "出生时间：未识别",
-          parsed.location_name ? `出生地：${parsed.location_name}` : "出生地：未识别",
-          `优先主题：${parsed.priority}`,
-        ];
-        return { parsed, preview };
+        return { parsed };
       }
 
       function syncParsedPreview() {
-        const { parsed, preview } = parsePrompt(chatInput.value);
+        const { parsed } = parsePrompt(chatInput.value);
         const recognized = [parsed.name, parsed.gender, parsed.birth_date, parsed.birth_time, parsed.location_name].filter(Boolean);
+        const missing = [];
+        if (!parsed.name) missing.push("姓名");
+        if (!parsed.birth_date) missing.push("出生日期");
+        if (!parsed.birth_time) missing.push("出生时间");
+        if (!parsed.location_name) missing.push("出生地");
         parsedPreview.classList.toggle("is-empty", recognized.length === 0);
-        parsedPreview.innerHTML = preview
-          .map((line) => {
-            const [key, ...rest] = line.split("：");
-            return `
-              <div class="preview-row">
-                <div class="preview-key">${key}</div>
-                <div class="preview-value">${rest.join("：")}</div>
+        const title = parsed.name ? `${escapeHtml(parsed.name)} 的本次请求` : "等待你补齐这次的核心信息";
+        const subtitle = recognized.length
+          ? "已识别的字段会先汇总成一张摘要卡，后面再决定是否补精确字段。"
+          : "先写姓名、出生日期、出生时间和出生地，摘要卡会自动长出来。";
+        const badges = [
+          parsed.gender ? `<span class="summary-badge"><strong>性别</strong>${escapeHtml(parsed.gender)}</span>` : "",
+          parsed.birth_date ? `<span class="summary-badge"><strong>日期</strong>${escapeHtml(parsed.birth_date)}</span>` : "",
+          parsed.birth_time ? `<span class="summary-badge"><strong>时间</strong>${escapeHtml(parsed.birth_time)}</span>` : "",
+          parsed.location_name ? `<span class="summary-badge"><strong>地点</strong>${escapeHtml(parsed.location_name)}</span>` : "",
+          `<span class="summary-badge"><strong>主题</strong>${escapeHtml(parsed.priority || "完整分析")}</span>`,
+        ].filter(Boolean).join("");
+        const note = parsed.location_name || parsed.birth_time
+          ? `这条输入会按 <strong>${escapeHtml(parsed.priority || "完整分析")}</strong> 作为优先切入，完成后再扩展成完整报告。`
+          : "还没到可提交状态。先把出生时间和出生地写完整，再进入正式生成。";
+        const missingLine = missing.length
+          ? `<div class="summary-missing"><strong>还缺：</strong>${escapeHtml(missing.join("、"))}</div>`
+          : `<div class="summary-state">核心信息已齐，可以直接开始。</div>`;
+        parsedPreview.innerHTML = `
+          <article class="summary-card">
+            <header class="summary-head">
+              <div class="summary-copy">
+                <div class="summary-kicker">识别摘要</div>
+                <div class="summary-title">${title}</div>
+                <div class="summary-subtitle">${subtitle}</div>
               </div>
-            `;
-          })
-          .join("");
+              <div class="summary-coverage">${recognized.length}/5</div>
+            </header>
+            <div class="summary-badges">${badges}</div>
+            <div class="summary-note">${note}</div>
+            ${missingLine}
+          </article>
+        `;
         syncingParsedFields = true;
         syncFieldValue(fieldName, parsed.name);
         syncFieldValue(fieldGender, parsed.gender);
@@ -2258,8 +2579,8 @@
           follow_up: "正在整理补充答复",
         };
         const checkText = snapshot.quality_gate_score
-          ? `内容检查：${snapshot.quality_gate_score}/${snapshot.quality_gate_total || "?"}`
-          : "内容检查：进行中";
+          ? `当前检查进度 ${snapshot.quality_gate_score}/${snapshot.quality_gate_total || "?"}`
+          : "文本正在继续收束，完成后会自动放出下载入口。";
         const failureBlock = status === "failed"
           ? `<div class="status-subline">原因：${snapshot.failure_detail || explainError(snapshot.failure_reason || snapshot.error || "failed")}</div>`
           : "";
@@ -2274,7 +2595,6 @@
         setStatusHtml(`
           <div class="status-pill">${isTransportRetrying ? "重连中" : (statusTextMap[status] || "处理中")}</div>
           <div class="status-heading">${isTransportRetrying ? "连接短暂中断，正在恢复进度" : (phaseTextMap[reading.current_mode] || (status === "completed" ? "正式报告已经就绪" : "正在准备报告"))}</div>
-          <div class="status-subline">记录编号：<span class="mono">${snapshot.request_id || ""}</span></div>
           <div class="status-subline">${checkText}</div>
           <div class="status-subline">最近更新：${snapshot.updated_at || "-"}</div>
           ${transportBlock}
