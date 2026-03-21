@@ -1,6 +1,6 @@
 # JHora Operator Pack
 
-Current version: `1.1.0`
+Current version: `1.1.9`
 
 This repository is the hardened local pipeline for:
 1. computing chart artifacts with PyJHora
