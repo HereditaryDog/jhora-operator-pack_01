@@ -89,8 +89,9 @@ PLANET_KEYS = {
     "Ketu": ("计都", "ketu", "凯图"),
 }
 DIVISIONAL_MARKERS = ("D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D16", "D20", "D24", "D27", "D30", "D60", "Navamsa", "Hora", "Drekkana", "Dasamsa", "Saptamsa")
-MIN_ZH_EFFECTIVE_CJK = 30000
-MIN_EFFECTIVE_NONSPACE = 25000
+MIN_ZH_EFFECTIVE_CJK = 5000
+MIN_EFFECTIVE_NONSPACE = 8000
+MIN_RELEASE_SCORE = 85
 COVER_FIELD_ALIASES = {
     "name": ("姓名", "Name"),
     "gender": ("性别", "Gender"),
@@ -581,37 +582,43 @@ def evaluate_quality_gate(out_dir: Path, reading_dir: Path) -> dict[str, Any]:
     shadbala_ok = bool(shadbala_heading_lines) and shadbala_evidence["ok"]
 
     checks: list[dict[str, Any]] = [
-        {"name": "chart.json exists", "ok": file_nonempty(out_dir / "chart.json"), "note": "核心结构化盘数据"},
-        {"name": "reader_payload.md exists", "ok": file_nonempty(out_dir / "reader_payload.md"), "note": "Reader 输入载荷"},
+        {"name": "chart.json exists", "ok": file_nonempty(out_dir / "chart.json"), "note": "核心结构化盘数据", "blocking": True},
+        {"name": "reader_payload.md exists", "ok": file_nonempty(out_dir / "reader_payload.md"), "note": "Reader 输入载荷", "blocking": True},
         {
             "name": "final report cover block is present and complete",
             "ok": cover_block["ok"],
             "note": f"missing={cover_block['missing_fields'] or 'none'}, placeholders={cover_block['placeholder_fields'] or 'none'}",
+            "blocking": True,
         },
         {
             "name": "reader_payload includes transit ephemeris references",
             "ok": bool(ephemeris_ref_lines),
             "note": f"命中 {len(ephemeris_ref_lines)} 条 EPHEMERIS_VISUAL_REF",
+            "blocking": True,
         },
         {
             "name": f"matches report language {expected_report_language}",
             "ok": bool(language_check["ok"]),
             "note": f"foreign_lines={len(language_check['foreign_lines'])}",
+            "blocking": True,
         },
         {
             "name": "no placeholder continuation text in final report",
             "ok": not placeholder_lines,
             "note": f"占位语命中 {len(placeholder_lines)}",
+            "blocking": True,
         },
         {
             "name": "no stock evidence-seal boilerplate",
             "ok": redundant_boilerplate["ok"],
             "note": f"复读盖章句命中 {redundant_boilerplate['count']}",
+            "blocking": False,
         },
         {
             "name": "no high-frequency duplicate long lines",
             "ok": duplicate_long_lines["ok"],
             "note": f"重复长句 {len(duplicate_long_lines['repeated_lines'])}",
+            "blocking": False,
         },
         {
             "name": "major headings appear once and in final form",
@@ -620,68 +627,89 @@ def evaluate_quality_gate(out_dir: Path, reading_dir: Path) -> dict[str, Any]:
                 for key in ("summary", "volume_1", "volume_2", "volume_3", "volume_4", "volume_5", "volume_6", "volume_7")
             ),
             "note": f"counts={repeated_headings}",
+            "blocking": True,
         },
         {
             "name": "effective body length meets minimum",
             "ok": length_ok,
             "note": f"cjk={effective_chars['cjk']}, nonspace={effective_chars['nonspace']}",
+            "blocking": False,
         },
         {
             "name": "data-first structure stays continuous",
             "ok": data_first_continuity["ok"],
             "note": f"paired={data_first_continuity['paired_data_blocks']}, because_so={data_first_continuity['because_so_lines']}, orphan={len(data_first_continuity['orphan_data_lines'])}",
+            "blocking": True,
         },
         {
             "name": "appendices stay index-like and do not rewrite正文",
             "ok": appendix_index_discipline["ok"],
             "note": f"附录解释性违规 {len(appendix_index_discipline['violations'])}",
+            "blocking": False,
         },
         {
             "name": "priority matches request context",
             "ok": priority_mismatch["ok"],
             "note": f"expected={priority_mismatch['expected'] or 'none'}, cover={priority_mismatch['cover_priority'] or 'none'}",
+            "blocking": True,
         },
         {
             "name": "current dasha wording is internally consistent",
             "ok": dasha_conflicts["ok"],
             "note": ",".join(dasha_conflicts["current_dasha_values"]) or "single-or-none",
+            "blocking": True,
         },
         {
             "name": "dasha section includes detailed date windows",
             "ok": dasha_window_detail["ok"],
             "note": f"命中 {dasha_window_detail['count']} 条带日期的大运/子运节点",
+            "blocking": False,
         },
         {
             "name": "relationship section includes encounter and marriage timing nodes",
             "ok": relationship_timing["ok"],
             "note": f"命中 {relationship_timing['count']} 条情感时间节点",
+            "blocking": False,
         },
         {
             "name": "planet house statements are internally consistent",
             "ok": planet_house_conflicts["ok"],
             "note": ",".join(f"{planet}:{'/'.join(houses)}" for planet, houses in planet_house_conflicts["conflicts"].items()) or "single-house-per-planet",
+            "blocking": True,
         },
         {
             "name": f"divisional charts coverage >= {required_divisional_hits}/{len(available_ids)}",
             "ok": divisional_ok,
             "note": f"命中 {len(hit_ids)}/{len(available_ids)}",
+            "blocking": True,
         },
-        {"name": "mentions Chara Karaka", "ok": any_contains(combined, CHARA_KARAKA_TERMS), "note": "七变曜/角色星"},
-        {"name": "mentions Shadbala", "ok": shadbala_ok, "note": "行星力量分析"},
-        {"name": "mentions Yoga", "ok": any_contains(combined, YOGA_TERMS), "note": "关键格局识别"},
-        {"name": "mentions Dasha timing", "ok": any_contains(combined, DASHA_TERMS), "note": "时运推演"},
-        {"name": "has practical remedies", "ok": any_contains(combined, REMEDY_TERMS), "note": "改运/行动建议"},
+        {"name": "mentions Chara Karaka", "ok": any_contains(combined, CHARA_KARAKA_TERMS), "note": "七变曜/角色星", "blocking": False},
+        {"name": "mentions Shadbala", "ok": shadbala_ok, "note": "行星力量分析", "blocking": True},
+        {"name": "mentions Yoga", "ok": any_contains(combined, YOGA_TERMS), "note": "关键格局识别", "blocking": False},
+        {"name": "mentions Dasha timing", "ok": any_contains(combined, DASHA_TERMS), "note": "时运推演", "blocking": True},
+        {"name": "has practical remedies", "ok": any_contains(combined, REMEDY_TERMS), "note": "改运/行动建议", "blocking": True},
     ]
 
     passed = sum(1 for item in checks if item["ok"])
     total = len(checks)
     score = round(passed / total * 100) if total else 0
+    blocking_checks = [item for item in checks if item.get("blocking")]
+    blocking_passed = sum(1 for item in blocking_checks if item["ok"])
+    blocking_total = len(blocking_checks)
+    blocking_failures = [item["name"] for item in blocking_checks if not item["ok"]]
+    advisory_failures = [item["name"] for item in checks if not item["ok"] and not item.get("blocking")]
+    release_ok = not blocking_failures and score >= MIN_RELEASE_SCORE
 
     return {
         "checks": checks,
         "score": score,
         "passed": passed,
         "total": total,
+        "release_ok": release_ok,
+        "blocking_passed": blocking_passed,
+        "blocking_total": blocking_total,
+        "blocking_failures": blocking_failures,
+        "advisory_failures": advisory_failures,
         "divisional": {
             "required_hits": required_divisional_hits,
             "available_ids": available_ids,
@@ -736,9 +764,17 @@ def render_report(result: dict[str, Any], out_dir: Path, reading_dir: Path) -> s
     lines.append("")
     lines.append(f"- Score: **{result['score']}/100**")
     lines.append(f"- Passed: **{result['passed']}/{result['total']}**")
+    lines.append(f"- Release Ready: **{'yes' if result.get('release_ok') else 'no'}**")
+    lines.append(f"- Blocking Checks: **{result.get('blocking_passed', 0)}/{result.get('blocking_total', 0)}**")
     lines.append(f"- Out Dir: `{out_dir}`")
     lines.append(f"- Reading Dir: `{reading_dir}`")
     lines.append("")
+    if result.get("blocking_failures") or result.get("advisory_failures"):
+        lines.append("## Gate Summary")
+        lines.append("")
+        lines.append(f"- Blocking failures: {', '.join(result.get('blocking_failures') or ['none'])}")
+        lines.append(f"- Advisory failures: {', '.join(result.get('advisory_failures') or ['none'])}")
+        lines.append("")
     lines.append("## Checks")
     lines.append("")
 

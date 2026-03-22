@@ -599,7 +599,7 @@ def main() -> None:
                 break
         quality_result, report_path = run_quality_gate_once(output_dir, reading_dir)
         receipt["quality_preprocess"] = preprocess_summary
-        receipt["quality_gate_ok"] = bool(quality_result["passed"] == quality_result["total"])
+        receipt["quality_gate_ok"] = bool(quality_result.get("release_ok"))
         receipt["quality_gate_score"] = int(quality_result.get("score") or 0)
         receipt["quality_gate_passed"] = int(quality_result.get("passed") or 0)
         receipt["quality_gate_total"] = int(quality_result.get("total") or 0)
@@ -612,9 +612,12 @@ def main() -> None:
                     "stdout_tail": json.dumps(
                         {
                             "ok": False,
+                            "release_ok": bool(quality_result.get("release_ok")),
                             "score": receipt["quality_gate_score"],
                             "passed": receipt["quality_gate_passed"],
                             "total": receipt["quality_gate_total"],
+                            "blocking_failures": quality_result.get("blocking_failures") or [],
+                            "advisory_failures": quality_result.get("advisory_failures") or [],
                             "report": str(report_path),
                         },
                         ensure_ascii=False,

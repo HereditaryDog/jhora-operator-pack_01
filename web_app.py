@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import time
 from typing import Any
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from feishu_bridge import load_city_index, resolve_location
 
@@ -155,6 +155,35 @@ def verify_session_token(config: WebConfig, token: str) -> bool:
         return int(expires_raw) >= int(time.time())
     except Exception:
         return False
+
+
+def create_artifact_token(config: WebConfig, request_id: str, artifact_rel: Path) -> str:
+    expires_at = int(time.time()) + config.session_ttl_seconds
+    rel_path = artifact_rel.as_posix()
+    payload = f"{expires_at}:{request_id}:{rel_path}"
+    signature = hmac.new(config.session_secret.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()
+    raw = f"{payload}:{signature}".encode("utf-8")
+    return base64.urlsafe_b64encode(raw).decode("ascii")
+
+
+def verify_artifact_token(config: WebConfig, token: str, request_id: str, artifact_rel: Path) -> bool:
+    try:
+        decoded = base64.urlsafe_b64decode(token.encode("ascii")).decode("utf-8")
+        expires_raw, token_request_id, rel_path, signature = decoded.split(":", 3)
+        payload = f"{expires_raw}:{token_request_id}:{rel_path}"
+        expected = hmac.new(config.session_secret.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected, signature):
+            return False
+        if token_request_id != request_id or rel_path != artifact_rel.as_posix():
+            return False
+        return int(expires_raw) >= int(time.time())
+    except Exception:
+        return False
+
+
+def build_artifact_download_url(config: WebConfig, request_id: str, artifact_rel: Path) -> str:
+    token = create_artifact_token(config, request_id, artifact_rel)
+    return f"/artifacts/{request_id}/{artifact_rel.as_posix()}?token={token}"
 
 
 def parse_cookie_header(raw: str) -> SimpleCookie[str]:
@@ -365,18 +394,25 @@ def build_status_snapshot(config: WebConfig, request_id: str, *, persist: bool =
                 snapshot["failure_detail"] = lines[-1]
         if not snapshot.get("failure_detail") and snapshot.get("failure_reason") == "quality_gate_failed":
             score = snapshot.get("quality_gate_score") or 0
+            passed = snapshot.get("quality_gate_passed") or 0
             total = snapshot.get("quality_gate_total") or 0
-            snapshot["failure_detail"] = f"质量门未通过（{score}/{total}）"
+            remaining = max(0, total - passed)
+            if total:
+                snapshot["failure_detail"] = f"还有 {remaining} 处内容建议再确认（已核对 {passed}/{total} 项，整体完成度 {score}/100）"
+            elif score:
+                snapshot["failure_detail"] = f"还有少量内容建议再确认（整体完成度 {score}/100）"
+            else:
+                snapshot["failure_detail"] = "这份内容已经成稿，但还差最后几处确认。"
         if not snapshot.get("failure_detail") and snapshot.get("failure_reason"):
             snapshot["failure_detail"] = str(snapshot["failure_reason"])
 
     download_urls: dict[str, str] = {}
     if docx_path.exists():
-        download_urls["docx"] = f"/artifacts/{request_id}/pipeline_output/report_user_visible.docx"
+        download_urls["docx"] = build_artifact_download_url(config, request_id, Path("pipeline_output/report_user_visible.docx"))
     if report_path.exists():
-        download_urls["markdown"] = f"/artifacts/{request_id}/pipeline_output/report_user_visible.md"
+        download_urls["markdown"] = build_artifact_download_url(config, request_id, Path("pipeline_output/report_user_visible.md"))
     if acceptance_report_path.exists():
-        download_urls["acceptance_report"] = f"/artifacts/{request_id}/pipeline_output/e2e_acceptance_report.md"
+        download_urls["acceptance_report"] = build_artifact_download_url(config, request_id, Path("pipeline_output/e2e_acceptance_report.md"))
     if download_urls:
         snapshot["download_urls"] = download_urls
     elif "download_urls" in snapshot:
@@ -521,6 +557,18 @@ class WebHandler(BaseHTTPRequestHandler):
         self.respond_json({"ok": False, "error": "unauthorized"}, status=HTTPStatus.UNAUTHORIZED)
         return False
 
+    def has_valid_artifact_token(self, parsed_path: Any) -> bool:
+        remainder = parsed_path.path[len("/artifacts/") :].strip("/")
+        parts = [unquote(part) for part in remainder.split("/") if part]
+        if len(parts) < 2:
+            return False
+        request_id = parts[0]
+        artifact_rel = Path(*parts[1:])
+        token = (parse_qs(parsed_path.query).get("token") or [""])[0]
+        if not token:
+            return False
+        return verify_artifact_token(self.app.config, token, request_id, artifact_rel)
+
     def set_session_cookie(self) -> None:
         token = create_session_token(self.app.config)
         cookie = SimpleCookie()
@@ -612,7 +660,8 @@ class WebHandler(BaseHTTPRequestHandler):
             self.respond_json(snapshot)
             return
         if path.startswith("/artifacts/"):
-            if not self.require_auth():
+            if not self.is_authenticated() and not self.has_valid_artifact_token(parsed):
+                self.respond_json({"ok": False, "error": "unauthorized"}, status=HTTPStatus.UNAUTHORIZED)
                 return
             self.serve_artifact(path)
             return

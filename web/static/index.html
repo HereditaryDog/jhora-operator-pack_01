@@ -123,23 +123,25 @@
         position: fixed;
         inset: 0;
         z-index: 2;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        display: grid;
+        justify-items: center;
+        align-content: start;
         overflow-y: auto;
+        overflow-x: hidden;
         pointer-events: none;
         padding:
-          calc(env(safe-area-inset-top, 0px) + 28px)
+          calc(env(safe-area-inset-top, 0px) + clamp(28px, 6vh, 72px))
           calc(env(safe-area-inset-right, 0px) + 18px)
-          calc(env(safe-area-inset-bottom, 0px) + 28px)
+          calc(env(safe-area-inset-bottom, 0px) + clamp(28px, 6vh, 72px))
           calc(env(safe-area-inset-left, 0px) + 18px);
       }
 
       .app-stack {
-        width: min(92vw, 560px);
+        width: min(94vw, 612px);
         display: grid;
         gap: 14px;
         pointer-events: none;
+        margin: 0 auto;
       }
 
       .glass {
@@ -208,7 +210,7 @@
       }
 
       .main-glass {
-        width: min(100%, 492px);
+        width: min(100%, 548px);
         margin: 0 auto;
         padding: 38px 32px 26px;
       }
@@ -318,11 +320,20 @@
       }
 
       .chat-input {
-        min-height: 124px;
+        min-height: 92px;
+        max-height: 220px;
         resize: none;
+        overflow-y: hidden;
         line-height: 1.82;
         font-size: 1rem;
         letter-spacing: 0.012em;
+      }
+
+      .field-subhint {
+        color: rgba(255, 255, 255, 0.46);
+        font-size: 0.72rem;
+        line-height: 1.5;
+        margin-top: -2px;
       }
 
       .controls {
@@ -370,7 +381,7 @@
       .portal-tabs {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 12px;
         align-items: center;
       }
 
@@ -381,8 +392,8 @@
         border: 1px solid rgba(255, 255, 255, 0.1);
         background: rgba(255, 255, 255, 0.025);
         color: rgba(255, 255, 255, 0.62);
-        padding: 8px 14px;
-        font-size: 0.73rem;
+        padding: 9px 16px;
+        font-size: 0.75rem;
         letter-spacing: 0.04em;
         line-height: 1;
         white-space: nowrap;
@@ -546,12 +557,12 @@
         border-radius: 20px;
         border: 1px solid rgba(255, 255, 255, 0.1);
         background: rgba(255, 255, 255, 0.045);
-        padding: 18px 18px;
+        padding: 20px 20px;
         color: rgba(255, 255, 255, 0.88);
         font-size: 0.84rem;
         line-height: 1.68;
         display: grid;
-        gap: 14px;
+        gap: 16px;
       }
 
       .summary-card {
@@ -806,6 +817,7 @@
       }
 
       .links a {
+        cursor: pointer;
         color: rgba(255, 255, 255, 0.98);
         text-decoration: none;
         font-size: 0.8rem;
@@ -813,7 +825,21 @@
         border-bottom: 1px solid rgba(255, 255, 255, 0.18);
       }
 
-      .links a:hover {
+      .links button {
+        width: auto;
+        min-width: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        color: rgba(255, 255, 255, 0.98);
+        text-decoration: none;
+        font-size: 0.8rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      }
+
+      .links a:hover,
+      .links button:hover {
         border-bottom-color: rgba(255, 255, 255, 0.42);
       }
 
@@ -898,7 +924,7 @@
         }
 
         .main-glass {
-          width: min(100%, 430px);
+          width: min(100%, 472px);
           padding: 28px 22px 22px;
         }
 
@@ -913,6 +939,14 @@
       }
 
       @media (max-width: 560px) {
+        .ui-layer {
+          padding:
+            calc(env(safe-area-inset-top, 0px) + 18px)
+            calc(env(safe-area-inset-right, 0px) + 12px)
+            calc(env(safe-area-inset-bottom, 0px) + 24px)
+            calc(env(safe-area-inset-left, 0px) + 12px);
+        }
+
         .secondary-actions {
           grid-template-columns: 1fr;
         }
@@ -973,14 +1007,14 @@
             <div class="brandline">Desire As Oracle | Web Portal</div>
             <div class="welcome-text">把出生信息和你现在最想先看清的那件事放进来。</div>
             <div class="welcome-subtext">
-              信息齐全后会直接生成正式报告。完成后可以下载 <span class="mono">docx</span> 文档。
+              把信息写清后，就会开始整理正式解读。你可以先看识别结果，再决定哪些字段需要手动补充。
             </div>
             <div id="auth-state" class="auth-state">正在确认访问状态…</div>
 
             <section id="login-panel" class="auth-panel hidden">
               <label>
-                访问密码
-                <input id="login-password" type="password" placeholder="输入访问密码" autocomplete="current-password" />
+                入口密码
+                <input id="login-password" type="password" placeholder="输入入口密码" autocomplete="current-password" />
               </label>
               <div class="controls">
                 <div id="login-error" class="inline-note"></div>
@@ -990,33 +1024,37 @@
 
             <section id="app-shell" class="request-shell hidden">
               <div class="primary-flow">
-                <form id="request-form">
+                <form id="request-form" autocomplete="off">
                   <textarea
                     id="chat-input"
                     class="chat-input"
-                    placeholder="写下姓名、性别、出生日期、准确出生时间、出生地，以及你此刻最想先看清的问题。"
+                    placeholder="例如：李禹辰 男 2000-09-14 10:10 昆明，想看未来三年。"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="off"
+                    spellcheck="false"
                   ></textarea>
 
                   <div class="composer-meta">
-                    <div class="composer-hint">先把核心信息写清。下面的工作区会把识别结果、精确字段和生成进度分开整理。</div>
+                    <div class="composer-hint">一句话写进去就可以，我会先替你拆出时间、地点和这次想重点看的方向。</div>
                   </div>
 
                   <section class="workspace-shell">
                     <div class="workspace-meta">
-                      <div class="workspace-kicker">工作区</div>
-                      <div class="workspace-copy">先看识别摘要，再决定要不要补精确字段；进度会单独留在右侧这一层，不再和输入区挤在一起。</div>
+                      <div class="workspace-kicker">本次识别</div>
+                      <div class="workspace-copy">我先把已经认出来的内容放在这里。确认无误就直接开始，不对的地方再补。</div>
                     </div>
 
                     <div class="portal-tabs" role="tablist" aria-label="工作区切换">
-                      <button id="tab-button-preview" class="tab-button" type="button" role="tab" aria-selected="true" aria-controls="panel-preview" data-tab="preview">识别摘要</button>
-                      <button id="tab-button-fields" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-fields" data-tab="fields">精确字段</button>
-                      <button id="tab-button-progress" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-progress" data-tab="progress">生成进度</button>
+                      <button id="tab-button-preview" class="tab-button" type="button" role="tab" aria-selected="true" aria-controls="panel-preview" data-tab="preview">识别卡片</button>
+                      <button id="tab-button-fields" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-fields" data-tab="fields">补充字段</button>
+                      <button id="tab-button-progress" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-progress" data-tab="progress">解读进度</button>
                     </div>
 
                     <div class="tab-panels">
                     <section id="panel-preview" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-button-preview" data-panel="preview">
                       <div id="parsed-preview" class="parsed-preview">
-                        <div>输入后会在这里显示识别到的关键信息。</div>
+                        <div>输入后，这里会先出现一张识别卡片。</div>
                       </div>
                     </section>
 
@@ -1025,12 +1063,12 @@
                         <div class="field-grid">
                           <label class="field">
                             姓名
-                            <input id="field-name" type="text" placeholder="例如：王某" />
+                            <input id="field-name" type="text" placeholder="例如：李禹辰" />
                           </label>
                           <label class="field">
                             性别
                             <select id="field-gender">
-                              <option value="">不填</option>
+                              <option value="">先不写</option>
                               <option value="女">女</option>
                               <option value="男">男</option>
                             </select>
@@ -1040,22 +1078,24 @@
                         <div class="field-grid">
                           <label class="field">
                             出生日期
-                            <input id="field-birth-date" type="date" />
+                            <input id="field-birth-date" type="text" inputmode="numeric" placeholder="1998-10-07" />
+                            <span class="field-subhint">写成 `年-月-日`，或直接写 `19981007` 也可以。</span>
                           </label>
                           <label class="field">
                             出生时间
-                            <input id="field-birth-time" type="time" />
+                            <input id="field-birth-time" type="text" inputmode="numeric" placeholder="15:45" />
+                            <span class="field-subhint">写成 `15:45`，也支持 `1545` 或“下午三点四十五”。</span>
                           </label>
                         </div>
 
                         <div class="field-grid">
                           <label class="field">
                             时区
-                            <input id="field-timezone" type="text" value="8" />
+                            <input id="field-timezone" type="text" value="8" placeholder="8" />
                           </label>
                           <label class="field">
                             出生地
-                            <input id="field-location" type="text" placeholder="例如：江苏南京溧水" />
+                            <input id="field-location" type="text" placeholder="例如：浙江宁波" />
                           </label>
                         </div>
 
@@ -1093,10 +1133,10 @@
                         </div>
                         <div id="progress-eta" class="progress-eta">
                           <span class="eta-star" aria-hidden="true">✦</span>
-                          <span class="eta-text">预计还需 <strong id="progress-eta-value">--:--</strong></span>
+                          <span class="eta-text">大约还要 <strong id="progress-eta-value">--:--</strong></span>
                         </div>
                         <div id="status-card" class="compact-status">
-                          <div class="status-meta">提交后，这里会持续更新当前进度；完成后会直接给出报告入口。</div>
+                          <div class="status-meta">开始后，这里会一路显示整理进度、核对结果和文稿入口。</div>
                         </div>
                       </section>
                     </section>
@@ -1104,9 +1144,9 @@
                   </section>
 
                   <div class="action-stack">
-                    <button id="submit-button" class="primary-button" type="submit">开始生成</button>
+                    <button id="submit-button" class="primary-button" type="submit">开始解读</button>
                     <div class="secondary-actions">
-                      <button id="toggle-advanced" class="secondary-button" type="button">打开精确字段</button>
+                      <button id="toggle-advanced" class="secondary-button" type="button">补充字段</button>
                       <button id="logout-button" class="tertiary-button" type="button">退出</button>
                     </div>
                   </div>
@@ -1955,6 +1995,11 @@
       const tabPanels = Array.from(document.querySelectorAll("[data-panel]"));
       const APP_VERSION = "v1.1.9";
       const API_FETCH_TIMEOUT_MS = 15000;
+      const ARTIFACT_DOWNLOAD_NAMES = {
+        docx: "正式解读.docx",
+        markdown: "完整解读.md",
+        acceptance_report: "核对说明.md",
+      };
       const STORAGE_PREFIX = "jhora-web";
       const STORAGE_KEYS = {
         draft: `${STORAGE_PREFIX}:draft`,
@@ -2008,6 +2053,13 @@
 
       function setVersionBadge(version) {
         versionBadge.textContent = getVersionLabel(version);
+      }
+
+      function autoResizeChatInput() {
+        chatInput.style.height = "auto";
+        const nextHeight = Math.max(92, Math.min(chatInput.scrollHeight, 220));
+        chatInput.style.height = `${nextHeight}px`;
+        chatInput.style.overflowY = chatInput.scrollHeight > 220 ? "auto" : "hidden";
       }
 
       function showVersionWarning(serverVersion) {
@@ -2098,6 +2150,13 @@
 
       function serializeDraft() {
         return {
+          chat_input: chatInput.value,
+          name: fieldName.value,
+          gender: fieldGender.value,
+          birth_date: fieldBirthDate.value,
+          birth_time: fieldBirthTime.value,
+          location: fieldLocation.value,
+          priority: fieldPriority.value,
           timezone: fieldTimezone.value,
           report_language: fieldReportLanguage.value,
           active_tab: currentTab,
@@ -2110,6 +2169,7 @@
 
       function resetDraftInputs() {
         chatInput.value = "";
+        autoResizeChatInput();
         fieldName.value = "";
         fieldGender.value = "";
         fieldBirthDate.value = "";
@@ -2130,12 +2190,17 @@
 
       function loadDraftState() {
         const draft = readStorage(STORAGE_KEYS.draft, {});
+        chatInput.value = draft.chat_input || "";
+        fieldName.value = draft.name || "";
+        fieldGender.value = draft.gender || "";
+        fieldBirthDate.value = draft.birth_date || "";
+        fieldBirthTime.value = draft.birth_time || "";
+        fieldLocation.value = draft.location || "";
+        fieldPriority.value = draft.priority || fieldPriority.value || "完整分析";
         fieldTimezone.value = draft.timezone || fieldTimezone.value || "8";
         fieldReportLanguage.value = draft.report_language || fieldReportLanguage.value || "auto";
         setActiveTab(draft.active_tab || "preview", { persist: false });
-        if (draft.chat_input || draft.name || draft.gender || draft.birth_date || draft.birth_time || draft.location || draft.priority) {
-          clearDraftState();
-        }
+        autoResizeChatInput();
       }
 
       function saveRequestState(snapshot) {
@@ -2201,6 +2266,7 @@
         tabPanels.forEach((panel) => {
           panel.classList.toggle("is-active", panel.dataset.panel === nextTab);
         });
+        toggleAdvanced.textContent = nextTab === "fields" ? "回到识别卡片" : "补充字段";
         if (persist) {
           saveDraftState();
         }
@@ -2360,11 +2426,11 @@
         };
         let label = "正在处理中";
         if (status === "idle") label = "等待开始";
-        if (status === "queued") label = "已收到请求，正在排队";
+        if (status === "queued") label = "已收到这次请求，正在排队";
         if (status === "running") label = phaseLabelMap[currentMode] || "正在整理你的报告";
-        if (status === "completed") label = "正式报告已经就绪";
+        if (status === "completed") label = "正式解读已经就绪";
         if (status === "failed") {
-          label = snapshot.docx_path || snapshot.report_path ? "草稿已生成，但还没有通过最终检查" : "这次生成没有完成";
+          label = snapshot.docx_path || snapshot.report_path ? "解读已经成稿，还差最后确认" : "这次还没有完整生成";
         }
         if (snapshot.transport_warning && !["completed", "failed"].includes(status)) {
           label = "连接短暂中断，正在恢复进度";
@@ -2386,19 +2452,19 @@
 
       function setAuthedUi(authenticated, authEnabled) {
         if (!authEnabled) {
-          authState.textContent = "当前无需密码，可以直接填写信息并开始。";
+          authState.textContent = "现在可以直接填写信息并开始。";
           loginPanel.classList.add("hidden");
           appShell.classList.remove("hidden");
           logoutButton.classList.add("hidden");
           return;
         }
         if (authenticated) {
-          authState.textContent = "验证通过。现在可以填写信息、查看进度和下载报告。";
+          authState.textContent = "验证通过。现在可以继续填写、提交和查看报告。";
           loginPanel.classList.add("hidden");
           appShell.classList.remove("hidden");
           logoutButton.classList.remove("hidden");
         } else {
-          authState.textContent = "先完成验证，再继续填写信息和查看报告。";
+          authState.textContent = "先输入入口密码，再继续。";
           loginPanel.classList.remove("hidden");
           appShell.classList.add("hidden");
           logoutButton.classList.add("hidden");
@@ -2409,38 +2475,79 @@
         return String(value).padStart(2, "0");
       }
 
-      function normalizeDate(raw) {
-        if (!raw) return "";
-        const match = String(raw).match(/((?:19|20)\d{2})\s*(?:[.\-/]|年)\s*(\d{1,2})\s*(?:[.\-/]|月)\s*(\d{1,2})\s*日?/);
-        if (!match) return "";
+      const PRIORITY_STOP_PATTERN = /(?:先看|重点|问题|请做|想看|关注|我想|帮我|婚运|感情|关系|婚姻|老公|老婆|配偶|伴侣|正缘|桃花|相遇|结婚|什么时候|何时|长相|对象|未来3年|未来三年|三年趋势|事业财运|感情关系|完整分析|整体|全盘|过去复盘|天赋使命)/;
+
+      function extractDateMeta(raw) {
+        if (!raw) return null;
+        const text = String(raw);
+        let match = text.match(/((?:19|20)\d{2})\s*(?:[.\-/]|年)\s*(\d{1,2})\s*(?:[.\-/]|月)\s*(\d{1,2})\s*日?/);
+        if (match) {
+          const year = match[1];
+          const month = pad(match[2]);
+          const day = pad(match[3]);
+          const index = match.index || 0;
+          return { value: `${year}-${month}-${day}`, token: match[0], index, end: index + match[0].length };
+        }
+        match = text.match(/((?:19|20)\d{2})(\d{2})(\d{2})(?!\d)/);
+        if (!match) return null;
         const year = match[1];
         const month = pad(match[2]);
         const day = pad(match[3]);
-        return `${year}-${month}-${day}`;
+        const index = match.index || 0;
+        return { value: `${year}-${month}-${day}`, token: match[0], index, end: index + match[0].length };
       }
 
-      function normalizeTime(raw) {
-        if (!raw) return "";
+      function normalizeDate(raw) {
+        return extractDateMeta(raw)?.value || "";
+      }
+
+      function extractTimeMeta(raw, dateMeta = null) {
+        if (!raw) return null;
         const text = String(raw).replace(/\s+/g, "");
         let match = text.match(/(\d{1,2})[:：](\d{2})/);
         if (match) {
-          return `${pad(match[1])}:${pad(match[2])}`;
+          const index = match.index || 0;
+          return { value: `${pad(match[1])}:${pad(match[2])}`, token: match[0], index, end: index + match[0].length };
         }
         match = text.match(/(凌晨|早上|上午|中午|下午|傍晚|晚上)?(\d{1,2})点(?:(\d{1,2})分?)?/);
-        if (!match) return "";
-        let hour = Number(match[2]);
-        const minute = Number(match[3] || 0);
-        const meridiem = match[1] || "";
-        if ((meridiem === "下午" || meridiem === "傍晚" || meridiem === "晚上") && hour < 12) {
-          hour += 12;
+        if (match) {
+          let hour = Number(match[2]);
+          const minute = Number(match[3] || 0);
+          const meridiem = match[1] || "";
+          if ((meridiem === "下午" || meridiem === "傍晚" || meridiem === "晚上") && hour < 12) hour += 12;
+          if (meridiem === "中午" && hour < 11) hour += 12;
+          if (meridiem === "凌晨" && hour === 12) hour = 0;
+          const index = match.index || 0;
+          return { value: `${pad(hour)}:${pad(minute)}`, token: match[0], index, end: index + match[0].length };
         }
-        if (meridiem === "中午" && hour < 11) {
-          hour += 12;
+        if (dateMeta) {
+          const tail = text.slice(dateMeta.end).replace(/^[:：/、，,\s-]+/, "");
+          const compact = tail.match(/^([01]?\d|2[0-3])([0-5]\d)(?!\d)/);
+          if (compact) {
+            const index = text.indexOf(compact[0], dateMeta.end);
+            return { value: `${pad(compact[1])}:${pad(compact[2])}`, token: compact[0], index, end: index + compact[0].length };
+          }
         }
-        if (meridiem === "凌晨" && hour === 12) {
-          hour = 0;
+        return null;
+      }
+
+      function normalizeTime(raw) {
+        const dateMeta = extractDateMeta(raw);
+        return extractTimeMeta(raw, dateMeta)?.value || "";
+      }
+
+      function normalizeFieldDateInput() {
+        const normalized = normalizeDate(fieldBirthDate.value);
+        if (normalized) {
+          fieldBirthDate.value = normalized;
         }
-        return `${pad(hour)}:${pad(minute)}`;
+      }
+
+      function normalizeFieldTimeInput() {
+        const normalized = normalizeTime(fieldBirthTime.value);
+        if (normalized) {
+          fieldBirthTime.value = normalized;
+        }
       }
 
       function inferPriority(text) {
@@ -2467,69 +2574,133 @@
         return /[\u4e00-\u9fff]/.test(text || "") ? "zh-CN" : "en-US";
       }
 
-      function extractName(text) {
+      function buildQuestionFromPriority(priority) {
+        const label = String(priority || "完整分析").trim() || "完整分析";
+        const map = {
+          "完整分析": "请按完整人生分析的方式展开，最后整理成一份完整解读。",
+          "事业财运": "请先重点看事业与财务节奏，最后仍整理成一份完整解读。",
+          "感情关系": "请先重点看感情与关系走向，最后仍整理成一份完整解读。",
+          "未来3年趋势": "请先重点看未来三年趋势，最后仍整理成一份完整解读。",
+        };
+        return map[label] || `请先重点看${label}，最后仍整理成一份完整解读。`;
+      }
+
+      function buildUserQuestion(rawPrompt, parsed) {
+        const raw = String(rawPrompt || "").trim();
+        if (!raw) return buildQuestionFromPriority(parsed.priority);
+        let stripped = raw.replace(/\s+/g, "");
+        const removable = [
+          parsed.name,
+          parsed.gender,
+          parsed.birth_date,
+          String(parsed.birth_date || "").replace(/-/g, ""),
+          parsed.birth_time,
+          String(parsed.birth_time || "").replace(":", ""),
+          parsed.location_name,
+          "出生日期",
+          "出生时间",
+          "出生地",
+          "性别",
+          "姓名",
+        ].filter(Boolean);
+        removable
+          .sort((left, right) => String(right).length - String(left).length)
+          .forEach((token) => {
+            stripped = stripped.replace(String(token).replace(/\s+/g, ""), "");
+          });
+        stripped = stripped
+          .replace(/[，,。；;、/:\-：]+/g, "")
+          .replace(/(?:完整分析|未来3年趋势|未来三年趋势|未来3年|未来三年|感情关系|事业财运)/g, "")
+          .trim();
+        return stripped.length >= 4 ? raw : buildQuestionFromPriority(parsed.priority);
+      }
+
+      function extractNameMeta(text) {
         const explicit = text.match(/(?:姓名|名字|name)[：:\s]+([^\s，,。；;]+)/i);
-        if (explicit) return explicit[1];
-        const firstLine = text.split(/\n/).map((line) => line.trim()).find(Boolean) || "";
-        const tokens = firstLine.split(/[\s，,。；;]+/).filter(Boolean);
-        const candidate = tokens[0] || "";
-        if (!candidate || /\d/.test(candidate) || ["男", "女", "姓名", "出生地", "问题"].includes(candidate)) {
-          return "";
+        if (explicit) {
+          const token = explicit[1];
+          const index = explicit.index || 0;
+          return { value: token, token, index, end: index + explicit[0].length };
         }
-        return candidate;
+        const compact = String(text || "").trim();
+        const match = compact.match(/^\s*([A-Za-z\u4e00-\u9fa5·]{2,20}?)(?=(?:[\s，,。；;:/：-])*(?:男|女|(?:19|20)\d{2}|出生|$))/);
+        if (!match) return null;
+        const candidate = (match[1] || "").trim();
+        if (!candidate || /\d/.test(candidate) || ["男", "女", "姓名", "出生地", "问题"].includes(candidate)) {
+          return null;
+        }
+        const index = compact.indexOf(candidate);
+        return { value: candidate, token: candidate, index, end: index + candidate.length };
+      }
+
+      function extractName(text) {
+        return extractNameMeta(text)?.value || "";
+      }
+
+      function extractGenderMeta(text) {
+        const explicit = text.match(/(?:性别)[：:\s]*(男|女)/);
+        if (explicit) {
+          const token = explicit[1];
+          const index = text.indexOf(token, explicit.index || 0);
+          return { value: token, token, index, end: index + token.length };
+        }
+        const fallback = text.match(/(^|[\s，,。；;])(男|女)(?=$|[\s，,。；;])/);
+        if (fallback) {
+          const token = fallback[2];
+          const index = text.indexOf(token, fallback.index || 0);
+          return { value: token, token, index, end: index + token.length };
+        }
+        const compact = text.match(/([男女])(?=(?:19|20)\d{2}|\d{8}|[\s，,。；;])/);
+        if (!compact) return null;
+        const token = compact[1];
+        const index = text.indexOf(token, compact.index || 0);
+        return { value: token, token, index, end: index + token.length };
       }
 
       function extractGender(text) {
-        const explicit = text.match(/(?:性别)[：:\s]*(男|女)/);
-        if (explicit) return explicit[1];
-        const fallback = text.match(/(^|[\s，,。；;])(男|女)(?=$|[\s，,。；;])/);
-        return fallback ? fallback[2] : "";
+        return extractGenderMeta(text)?.value || "";
       }
 
-      function extractLocation(text) {
+      function cleanLocationCandidate(value) {
+        return String(value || "")
+          .split(/\n/)[0]
+          .split(PRIORITY_STOP_PATTERN)[0]
+          .replace(/^[/、，,。；;\s:：-]+/, "")
+          .replace(/^(男|女)\s*/, "")
+          .replace(/^(出生地|地点|城市|location)[：:\s]*/i, "")
+          .replace(/[，,。；;\s]+$/, "")
+          .trim();
+      }
+
+      function extractLocation(text, context = {}) {
         const explicit = text.match(/(?:出生地|地点|城市|location)[：:\s]*([^\n]+)/i);
         if (explicit) {
-          return explicit[1]
-            .split(/(?:先看|重点|问题|请做|分析|想看|关注|结婚|婚姻|老公|老婆|配偶|正缘|桃花|未来3年|未来三年|三年趋势|事业财运|感情关系|完整分析)/)[0]
-            .trim()
-            .replace(/^[/、，,。；;\s]+/, "")
-            .replace(/[，,。；;]+$/, "");
+          return cleanLocationCandidate(explicit[1]);
         }
-        const lines = String(text)
-          .split(/\n+/)
-          .map((line) => line.trim())
-          .filter(Boolean);
-        const datePattern = /((?:19|20)\d{2})\s*(?:[.\-/]|年)\s*(\d{1,2})\s*(?:[.\-/]|月)\s*(\d{1,2})\s*日?/;
-        const timePattern = /((?:\d{1,2}[:：]\d{2})|(?:凌晨|早上|上午|中午|下午|傍晚|晚上)?\d{1,2}点(?:\d{1,2}分?)?)/;
-        const stopPattern = /(?:先看|重点|问题|请做|分析|想看|关注|我想|帮我|结婚|婚姻|老公|老婆|配偶|正缘|桃花|什么时候|何时|长相|对象|未来3年|未来三年|三年趋势|事业财运|感情关系|完整分析)/;
-
-        for (const line of lines) {
-          const dateMatch = line.match(datePattern);
-          const timeMatch = line.match(timePattern);
-          const anchor = timeMatch || dateMatch;
-          if (!anchor) continue;
-          const start = anchor.index + anchor[0].length;
-          const tail = line.slice(start).trim();
-          if (!tail) continue;
-          const candidate = tail.split(stopPattern)[0].trim();
-          if (candidate) {
-            return candidate.replace(/^[，,。；;\s]+/, "").replace(/[，,。；;]+$/, "");
-          }
+        const anchors = [context.timeMeta?.end, context.dateMeta?.end, context.genderMeta?.end, context.nameMeta?.end]
+          .filter((value) => Number.isFinite(value));
+        const anchorIndex = anchors.length ? Math.max(...anchors) : 0;
+        const tail = String(text || "").slice(anchorIndex).trim();
+        if (!tail) return "";
+        const candidate = cleanLocationCandidate(tail);
+        if (candidate) {
+          return candidate;
         }
-
         return "";
       }
 
       function parsePrompt(raw) {
         const text = String(raw || "").trim();
-        const date = normalizeDate(text);
-        const time = normalizeTime(text);
+        const dateMeta = extractDateMeta(text);
+        const timeMeta = extractTimeMeta(text, dateMeta);
+        const nameMeta = extractNameMeta(text);
+        const genderMeta = extractGenderMeta(text);
         const parsed = {
-          name: extractName(text),
-          gender: extractGender(text),
-          birth_date: date,
-          birth_time: time,
-          location_name: extractLocation(text),
+          name: nameMeta?.value || "",
+          gender: genderMeta?.value || "",
+          birth_date: dateMeta?.value || "",
+          birth_time: timeMeta?.value || "",
+          location_name: extractLocation(text, { nameMeta, genderMeta, dateMeta, timeMeta }),
           priority: inferPriority(text),
           interaction_language: inferInteractionLanguage(text),
         };
@@ -2538,39 +2709,47 @@
 
       function syncParsedPreview() {
         const { parsed } = parsePrompt(chatInput.value);
-        const recognized = [parsed.name, parsed.gender, parsed.birth_date, parsed.birth_time, parsed.location_name].filter(Boolean);
+        const previewState = {
+          name: (fieldName.value || parsed.name || "").trim(),
+          gender: (fieldGender.value || parsed.gender || "").trim(),
+          birth_date: normalizeDate(fieldBirthDate.value || parsed.birth_date || ""),
+          birth_time: normalizeTime(fieldBirthTime.value || parsed.birth_time || ""),
+          location_name: (fieldLocation.value || parsed.location_name || "").trim(),
+          priority: (fieldPriority.value || parsed.priority || "完整分析").trim(),
+        };
+        const recognized = [previewState.name, previewState.gender, previewState.birth_date, previewState.birth_time, previewState.location_name].filter(Boolean);
         const missing = [];
-        if (!parsed.name) missing.push("姓名");
-        if (!parsed.birth_date) missing.push("出生日期");
-        if (!parsed.birth_time) missing.push("出生时间");
-        if (!parsed.location_name) missing.push("出生地");
+        if (!previewState.name) missing.push("姓名");
+        if (!previewState.birth_date) missing.push("出生日期");
+        if (!previewState.birth_time) missing.push("出生时间");
+        if (!previewState.location_name) missing.push("出生地");
         parsedPreview.classList.toggle("is-empty", recognized.length === 0);
-        const title = parsed.name ? `${escapeHtml(parsed.name)} 的本次请求` : "等待你补齐这次的核心信息";
+        const title = previewState.name ? `${escapeHtml(previewState.name)}，我先认出这些` : "我先把这次输入拆开给你看";
         const subtitle = recognized.length
-          ? "已识别的字段会先汇总成一张摘要卡，后面再决定是否补精确字段。"
-          : "先写姓名、出生日期、出生时间和出生地，摘要卡会自动长出来。";
+          ? "确认无误后就能直接开始；哪里不对，再去补充字段里改。"
+          : "支持一句话直接输入，也可以切到补充字段手动填写。";
         const badges = [
-          parsed.gender ? `<span class="summary-badge"><strong>性别</strong>${escapeHtml(parsed.gender)}</span>` : "",
-          parsed.birth_date ? `<span class="summary-badge"><strong>日期</strong>${escapeHtml(parsed.birth_date)}</span>` : "",
-          parsed.birth_time ? `<span class="summary-badge"><strong>时间</strong>${escapeHtml(parsed.birth_time)}</span>` : "",
-          parsed.location_name ? `<span class="summary-badge"><strong>地点</strong>${escapeHtml(parsed.location_name)}</span>` : "",
-          `<span class="summary-badge"><strong>主题</strong>${escapeHtml(parsed.priority || "完整分析")}</span>`,
+          previewState.gender ? `<span class="summary-badge"><strong>性别</strong>${escapeHtml(previewState.gender)}</span>` : "",
+          previewState.birth_date ? `<span class="summary-badge"><strong>出生</strong>${escapeHtml(previewState.birth_date)}</span>` : "",
+          previewState.birth_time ? `<span class="summary-badge"><strong>时间</strong>${escapeHtml(previewState.birth_time)}</span>` : "",
+          previewState.location_name ? `<span class="summary-badge"><strong>地点</strong>${escapeHtml(previewState.location_name)}</span>` : "",
+          `<span class="summary-badge"><strong>重点</strong>${escapeHtml(previewState.priority || "完整分析")}</span>`,
         ].filter(Boolean).join("");
-        const note = parsed.location_name || parsed.birth_time
-          ? `这条输入会按 <strong>${escapeHtml(parsed.priority || "完整分析")}</strong> 作为优先切入，完成后再扩展成完整报告。`
-          : "还没到可提交状态。先把出生时间和出生地写完整，再进入正式生成。";
+        const note = missing.length
+          ? `现在先别急着开始。把 <strong>${escapeHtml(missing.join("、"))}</strong> 补齐后，我就能继续往下整理。`
+          : `这次会先从 <strong>${escapeHtml(previewState.priority || "完整分析")}</strong> 切进去，最后仍会整理成一份完整解读。`;
         const missingLine = missing.length
           ? `<div class="summary-missing"><strong>还缺：</strong>${escapeHtml(missing.join("、"))}</div>`
-          : `<div class="summary-state">核心信息已齐，可以直接开始。</div>`;
+          : `<div class="summary-state">核心信息已经齐了，现在可以直接开始。</div>`;
         parsedPreview.innerHTML = `
           <article class="summary-card">
             <header class="summary-head">
               <div class="summary-copy">
-                <div class="summary-kicker">识别摘要</div>
+                <div class="summary-kicker">识别卡片</div>
                 <div class="summary-title">${title}</div>
                 <div class="summary-subtitle">${subtitle}</div>
               </div>
-              <div class="summary-coverage">${recognized.length}/5</div>
+              <div class="summary-coverage">已认出 ${recognized.length}/5</div>
             </header>
             <div class="summary-badges">${badges}</div>
             <div class="summary-note">${note}</div>
@@ -2580,8 +2759,8 @@
         syncingParsedFields = true;
         syncFieldValue(fieldName, parsed.name);
         syncFieldValue(fieldGender, parsed.gender);
-        syncFieldValue(fieldBirthDate, parsed.birth_date);
-        syncFieldValue(fieldBirthTime, parsed.birth_time);
+        syncFieldValue(fieldBirthDate, normalizeDate(parsed.birth_date));
+        syncFieldValue(fieldBirthTime, normalizeTime(parsed.birth_time));
         syncFieldValue(fieldLocation, parsed.location_name);
         syncFieldValue(fieldPriority, parsed.priority || "完整分析");
         syncingParsedFields = false;
@@ -2597,8 +2776,8 @@
           missing_birth_time: "还缺出生时间。",
           missing_location_name: "还缺出生地。",
           unresolvable_location: "出生地暂时无法定位坐标。请优先填写城市、区县，或补充更清晰的地名。",
-          invalid_password: "访问密码不正确。",
-          unauthorized: "请先完成验证。",
+          invalid_password: "入口密码不正确，请再试一次。",
+          unauthorized: "当前会话失效了，请重新输入入口密码。",
           status_unavailable: "状态连接短暂中断，正在重试。",
           status_snapshot_retry: "状态正在刷新，已保留最近一次进度。",
           auth_unavailable: "入口状态暂时不可用。请刷新页面，或稍后再试。",
@@ -2645,18 +2824,24 @@
       function buildPayload() {
         const rawPrompt = chatInput.value.trim();
         const { parsed } = parsePrompt(rawPrompt);
+        const birthDate = normalizeDate(fieldBirthDate.value || parsed.birth_date || "");
+        const birthTime = normalizeTime(fieldBirthTime.value || parsed.birth_time || "");
         const reportLanguage = fieldReportLanguage.value === "auto" ? "" : fieldReportLanguage.value;
         const payload = {
           name: (fieldName.value || parsed.name || "").trim(),
           gender: (fieldGender.value || parsed.gender || "").trim(),
-          birth_date: (fieldBirthDate.value || parsed.birth_date || "").trim(),
-          birth_time: (fieldBirthTime.value || parsed.birth_time || "").trim(),
+          birth_date: birthDate.trim(),
+          birth_time: birthTime.trim(),
           timezone: (fieldTimezone.value || "8").trim(),
           location_name: (fieldLocation.value || parsed.location_name || "").trim(),
           priority: (fieldPriority.value || parsed.priority || "完整分析").trim(),
           report_language: reportLanguage,
           interaction_language: parsed.interaction_language,
-          question: rawPrompt || "请做一份完整解读",
+          question: buildUserQuestion(rawPrompt, {
+            ...parsed,
+            birth_date: birthDate,
+            birth_time: birthTime,
+          }),
         };
 
         const missing = [];
@@ -2667,6 +2852,42 @@
         return { payload, missing };
       }
 
+      function summarizeReviewState(snapshot) {
+        const score = Number(snapshot.quality_gate_score || 0);
+        const passed = Number(snapshot.quality_gate_passed || 0);
+        const total = Number(snapshot.quality_gate_total || 0);
+        const remaining = total ? Math.max(0, total - passed) : 0;
+        if (total) {
+          return {
+            summary: `我先替你做了 ${total} 项核对，其中 ${passed} 项已经通过。`,
+            detail: remaining > 0
+              ? `还剩 ${remaining} 处建议再确认，当前整体完成度 ${score || 0}/100。`
+              : `当前整体完成度 ${score || 0}/100。`,
+          };
+        }
+        if (score) {
+          return {
+            summary: `这份解读已经成稿，当前整体完成度 ${score}/100。`,
+            detail: "还差最后几处确认后再发正式版。",
+          };
+        }
+        return {
+          summary: "这份解读已经成稿。",
+          detail: "还差最后几处确认后再发正式版。",
+        };
+      }
+
+      function buildArtifactAction(kind, url) {
+        const labels = {
+          docx: "下载文稿",
+          markdown: "查看全文",
+          acceptance_report: "查看核对说明",
+        };
+        const mode = kind === "docx" ? "download" : "preview";
+        const filename = ARTIFACT_DOWNLOAD_NAMES[kind] || "";
+        return `<button type="button" data-artifact-kind="${kind}" data-artifact-url="${escapeHtml(url)}" data-artifact-mode="${mode}" data-artifact-filename="${escapeHtml(filename)}">${labels[kind] || "打开"}</button>`;
+      }
+
       function renderStatus(snapshot) {
         latestSnapshot = snapshot;
         saveRequestState(snapshot);
@@ -2674,11 +2895,13 @@
         const status = snapshot.status || "unknown";
         const reading = snapshot.reading_state || {};
         const isTransportRetrying = Boolean(snapshot.transport_warning) && !["completed", "failed"].includes(status);
+        const hasPreviewArtifacts = Boolean(snapshot.download_urls?.docx || snapshot.download_urls?.markdown);
+        const reviewState = summarizeReviewState(snapshot);
         const statusTextMap = {
-          queued: "排队中",
+          queued: "准备中",
           running: "生成中",
-          completed: "已完成",
-          failed: "未完成",
+          completed: "已就绪",
+          failed: hasPreviewArtifacts ? "可先预览" : "未完成",
           idle: "等待中",
           unknown: "处理中",
         };
@@ -2693,23 +2916,28 @@
           volume_7: "正在生成第七部分",
           follow_up: "正在整理补充答复",
         };
-        const checkText = snapshot.quality_gate_score
-          ? `当前检查进度 ${snapshot.quality_gate_score}/${snapshot.quality_gate_total || "?"}`
-          : "文本正在继续收束，完成后会自动放出下载入口。";
+        let checkText = "开始后，这里会持续更新整理进度。";
+        if (status === "completed") {
+          checkText = "正式解读已经准备好，可以直接下载或查看。";
+        } else if (status === "failed" && hasPreviewArtifacts) {
+          checkText = reviewState.summary;
+        } else if (status === "running" || status === "queued") {
+          checkText = "我在持续整理内容，完成后会自动放出文稿入口。";
+        }
         const failureBlock = status === "failed"
-          ? `<div class="status-subline">原因：${snapshot.failure_detail || explainError(snapshot.failure_reason || snapshot.error || "failed")}</div>`
+          ? `<div class="status-subline">${hasPreviewArtifacts ? reviewState.detail : (snapshot.failure_detail || explainError(snapshot.failure_reason || snapshot.error || "failed"))}</div>`
           : "";
         const transportBlock = snapshot.transport_warning
           ? `<div class="status-subline">${snapshot.transport_message || explainError(snapshot.transport_warning)}</div>`
           : "";
         const linkItems = [];
-        if (snapshot.download_urls?.docx) linkItems.push(`<a href="${snapshot.download_urls.docx}">下载 DOCX</a>`);
-        if (snapshot.download_urls?.markdown) linkItems.push(`<a href="${snapshot.download_urls.markdown}">查看 Markdown</a>`);
-        if (snapshot.download_urls?.acceptance_report) linkItems.push(`<a href="${snapshot.download_urls.acceptance_report}">查看检查记录</a>`);
+        if (snapshot.download_urls?.docx) linkItems.push(buildArtifactAction("docx", snapshot.download_urls.docx));
+        if (snapshot.download_urls?.markdown) linkItems.push(buildArtifactAction("markdown", snapshot.download_urls.markdown));
+        if (snapshot.download_urls?.acceptance_report) linkItems.push(buildArtifactAction("acceptance_report", snapshot.download_urls.acceptance_report));
         const links = linkItems.length ? `<div class="links">${linkItems.join("")}</div>` : "";
         setStatusHtml(`
           <div class="status-pill">${isTransportRetrying ? "重连中" : (statusTextMap[status] || "处理中")}</div>
-          <div class="status-heading">${isTransportRetrying ? "连接短暂中断，正在恢复进度" : (phaseTextMap[reading.current_mode] || (status === "completed" ? "正式报告已经就绪" : "正在准备报告"))}</div>
+          <div class="status-heading">${isTransportRetrying ? "连接短暂中断，正在恢复进度" : (phaseTextMap[reading.current_mode] || (status === "completed" ? "正式解读已经就绪" : (status === "failed" && hasPreviewArtifacts ? "解读已经成稿，还差最后确认" : "正在准备这份解读")) )}</div>
           <div class="status-subline">${checkText}</div>
           <div class="status-subline">最近更新：${snapshot.updated_at || "-"}</div>
           ${transportBlock}
@@ -2808,16 +3036,71 @@
       });
 
       toggleAdvanced.addEventListener("click", () => {
-        setActiveTab("fields");
+        setActiveTab(currentTab === "fields" ? "preview" : "fields");
       });
 
-      chatInput.addEventListener("input", syncParsedPreview);
+      chatInput.addEventListener("input", () => {
+        autoResizeChatInput();
+        syncParsedPreview();
+      });
       fieldTimezone.addEventListener("input", saveDraftState);
       fieldReportLanguage.addEventListener("change", saveDraftState);
       fieldReportLanguage.addEventListener("input", saveDraftState);
+      fieldBirthDate.addEventListener("blur", () => {
+        normalizeFieldDateInput();
+        saveDraftState();
+        syncParsedPreview();
+      });
+      fieldBirthTime.addEventListener("blur", () => {
+        normalizeFieldTimeInput();
+        saveDraftState();
+        syncParsedPreview();
+      });
       managedFields.forEach((field) => {
         field.addEventListener("input", saveDraftState);
         field.addEventListener("change", saveDraftState);
+      });
+      statusCard.addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-artifact-url]");
+        if (!button) return;
+        const artifactUrl = button.dataset.artifactUrl || "";
+        const artifactMode = button.dataset.artifactMode || "preview";
+        const artifactFilename = button.dataset.artifactFilename || "";
+        if (!artifactUrl) return;
+        button.disabled = true;
+        try {
+          const response = await apiFetch(artifactUrl, {
+            headers: { Accept: "*/*" },
+          });
+          if (response.status === 401) {
+            await ensureAuthenticated();
+            throw new Error("unauthorized");
+          }
+          if (!response.ok) {
+            throw new Error(`status_http_${response.status}`);
+          }
+          const blob = await response.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          if (artifactMode === "download") {
+            const anchor = document.createElement("a");
+            anchor.href = blobUrl;
+            anchor.download = artifactFilename || "artifact";
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+          } else {
+            window.open(blobUrl, "_blank", "noopener,noreferrer");
+          }
+          window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+        } catch (error) {
+          setStatusHtml(`
+            <div class="status-pill">暂时打不开</div>
+            <div class="status-heading">文稿入口需要重新确认</div>
+            <div class="status-subline">${explainError(error.message || "status_unavailable")}</div>
+          `);
+        } finally {
+          button.disabled = false;
+        }
       });
 
       loginButton.addEventListener("click", async () => {
@@ -2845,7 +3128,7 @@
               await syncRequestStatus(currentRequestId);
             }
           } else {
-            renderEmptyState("提交后，这里会显示当前进度和报告下载入口。");
+            renderEmptyState("开始后，这里会显示解读进度、核对说明和文稿入口。");
           }
         } catch (error) {
           loginError.textContent = explainError(error.message);
@@ -2862,7 +3145,7 @@
         }
         clearRequestState();
         clearDraftState({ resetInputs: true });
-        renderEmptyState("开始新的请求后，这里会显示当前进度。");
+        renderEmptyState("开始新的请求后，这里会显示解读进度。");
         await ensureAuthenticated();
       });
 
@@ -2872,8 +3155,8 @@
         const { payload, missing } = buildPayload();
         if (missing.length) {
           setStatusHtml(`
-            <div class="status-pill">信息未齐</div>
-            <div class="status-heading">还不能开始</div>
+            <div class="status-pill">还差几项</div>
+            <div class="status-heading">先把信息补齐，再开始解读</div>
             <div class="status-subline">还缺：${missing.join("、")}。</div>
           `);
           setActiveTab("fields");
@@ -2908,7 +3191,7 @@
           await syncRequestStatus(currentRequestId);
           await refreshList();
         } catch (error) {
-          setStatusHtml(`<div class="status-pill">未完成</div><div class="status-heading">这次提交没有成功</div><div class="status-subline">${explainError(error.message)}</div>`);
+          setStatusHtml(`<div class="status-pill">暂时没提交成功</div><div class="status-heading">再试一次就好</div><div class="status-subline">${explainError(error.message)}</div>`);
         } finally {
           submitButton.disabled = false;
         }
@@ -2918,6 +3201,7 @@
         resetDraftInputs();
         loadDraftState();
         syncParsedPreview();
+        autoResizeChatInput();
         const storedRequest = loadRequestState();
         if (storedRequest?.snapshot) {
           currentRequestId = storedRequest.request_id || "";
@@ -2925,7 +3209,7 @@
           return;
         }
         setActiveTab(currentTab || "preview", { persist: false });
-        renderEmptyState("开始新的请求后，这里会显示当前进度。");
+        renderEmptyState("开始新的请求后，这里会显示解读进度。");
       }
 
       setVersionBadge(APP_VERSION);

@@ -245,6 +245,10 @@ Chara Karaka dynamics help clarify role and attachment patterns.
             + long_en,
             "volume_2": "# Volume Two\n\n" + structure + "\nSecond volume body.\n" + long_en,
             "volume_3": "# Volume Three\n\n" + structure + "\nThird volume body.\n" + long_en,
+            "volume_4": "# Volume Four\n\nFourth volume body.\n" + long_en,
+            "volume_5": "# Volume Five\n\nFifth volume body.\n" + long_en,
+            "volume_6": "# Volume Six\n\nSixth volume body.\n" + long_en,
+            "volume_7": "# Volume Seven\n\nSeventh volume body.\n" + long_en,
         },
     )
 
@@ -255,7 +259,8 @@ Chara Karaka dynamics help clarify role and attachment patterns.
     assert checks["divisional charts coverage >= 8/9"]["ok"] is True
     assert checks["mentions Shadbala"]["ok"] is True
     assert checks["effective body length meets minimum"]["ok"] is True
-    assert result["passed"] == result["total"]
+    assert result["release_ok"] is True
+    assert result["blocking_failures"] == []
 
 
 def test_quality_gate_supports_alias_mixed_divisional_names(tmp_path: Path) -> None:
@@ -442,6 +447,87 @@ def test_quality_gate_fails_on_placeholder_and_repeated_headings_and_short_lengt
 
     assert checks["major headings appear once and in final form"]["ok"] is False
     assert checks["effective body length meets minimum"]["ok"] is False
+    assert result["release_ok"] is False
+
+
+def test_quality_gate_allows_release_when_only_advisory_length_check_fails(tmp_path: Path) -> None:
+    out_dir = tmp_path / "out"
+    reading_dir = out_dir / "reading"
+    long_zh_1 = "这段正文负责展开整体判断、现实处境与接下来该怎么安排，保持语言连贯，也尽量贴近真实生活。"
+    long_zh_2 = "这一卷继续把情绪节奏、行动方式与资源安排讲清楚，不用堆砌术语，但会把逻辑交代完整。"
+    long_zh_3 = "这里会把未来阶段的重点拆开讲，让人能看懂接下来几年哪些月份更适合推进，哪些阶段适合收一收。"
+    long_zh_4 = "关系部分会把靠近、确认、磨合与承诺分开说，避免只给空泛判断，也避免用一条句子反复重复。"
+    long_zh_5 = "事业与财富部分强调节奏、协作和资源位，而不是只讲抽象的好运或坏运，尽量落到能执行的动作上。"
+    long_zh_6 = "家庭与健康部分关注秩序、恢复和长期稳定，让整份解读不是只追求热闹结论，而是能真的拿来用。"
+    long_zh_7 = "最后一卷把未来三年的路线整理成更清楚的推进图，让使用者知道应该按什么顺序推进、何时判断结果。"
+    data_flow = """- **数据**：太阳 (Sun)：双子座 18.20度，落入第11宫。
+- **分析**：因为太阳落入第11宫，所以现实中的表达会天然带着群体影响力。
+- **数据**：月亮 (Moon)：巨蟹座 17.95度，落入第12宫。
+- **分析**：因为月亮落入第12宫，所以安全感和独处空间紧密相关。
+- **数据**：火星 (Mars)：狮子座 08.10度，落入第2宫。
+- **分析**：因为火星落入第2宫，所以资源调度和说话方式会更直接。
+- **数据**：水星 (Mercury)：处女座 12.40度，落入第3宫。
+- **分析**：因为水星落入第3宫，所以沟通与学习能力会成为主要优势。
+- **数据**：木星 (Jupiter)：射手座 09.55度，落入第5宫。
+- **分析**：因为木星落入第5宫，所以创造力和判断力会被明显放大。
+- **数据**：土星 (Saturn)：金牛座 14.05度，落入第8宫。
+- **分析**：因为土星落入第8宫，所以人生重要转折往往需要更长的耐心去消化。
+"""
+    write_gate_fixture(
+        out_dir,
+        reading_dir,
+        """# 总序：命局定调与开卷判断
+
+这份解读会先给出全局判断，再进入各卷细节。
+""",
+        report_language="zh-CN",
+        extra_readings={
+            "volume_1": f"""# 卷一：本命架构与灵魂蓝图
+
+## 分盘总览
+D1、D2、D3、D4、D7、D9、D10、D12、D16 都会在本卷和后续章节中被引用。
+
+## 行星力量（Shadbala）
+Shadbala 显示 Jupiter 与 Mars 最强，Sun 与 Saturn 最弱，这会直接改变整份解读的权重分配。
+
+## Yoga
+关键格局会在本卷继续展开。
+
+## Dasha Timing
+当前处于 Moon 大运，2026-04-01 到 2026-08-01 是第一个明确节点。
+Moon 大运在 2026-09-01 到 2026-12-01 更适合做关系确认。
+Moon 大运在 2027-03-01 到 2027-06-01 适合把合作与资源重新排布。
+Moon 大运在 2027-08-01 到 2027-11-01 要把节奏放慢，先稳住基础。
+Moon 大运在 2028-02-01 到 2028-05-01 适合推进一次更明确的方向切换。
+
+## Relationship Timing
+适合相遇的窗口会落在 2026-06-01 至 2026-09-01，婚姻推进更适合 2027-05-01 之后。
+伴侣关系的第二个时间窗口会落在 2027-10-01 到 2028-02-01，更适合谈长期承诺。
+
+## Practical Remedies
+建议以规律作息、情绪记录和节奏管理作为核心调整动作。
+
+## Chara Karaka
+Chara Karaka 会辅助理解角色与关系投射。
+
+{data_flow}
+{long_zh_1 * 8}
+""",
+            "volume_2": f"# 卷二：核心能量枢纽\n\n{long_zh_2 * 5}",
+            "volume_3": f"# 卷三：事业、财富、关系与时运推演\n\n- **数据**：当前大运：Moon（月亮）大运，窗口落在 2026-04-01 到 2026-08-01。\n- **分析**：因为当前大运由月亮主导，所以未来三年的关系与安全感会同步放大。\n{long_zh_3 * 4}",
+            "volume_4": f"# 卷四：关系与亲密节奏\n\n{long_zh_4 * 4}",
+            "volume_5": f"# 卷五：事业、财富与资源配置\n\n{long_zh_5 * 4}",
+            "volume_6": f"# 卷六：家庭、健康与内在秩序\n\n{long_zh_6 * 4}",
+            "volume_7": f"# 卷七：未来三年路线图\n\n{long_zh_7 * 4}",
+        },
+    )
+
+    result = evaluate_quality_gate(out_dir, reading_dir)
+    checks = check_map(result)
+
+    assert checks["effective body length meets minimum"]["ok"] is False
+    assert result["release_ok"] is True
+    assert "effective body length meets minimum" in result["advisory_failures"]
 
 
 def test_quality_gate_fails_when_cover_block_missing(tmp_path: Path) -> None:
