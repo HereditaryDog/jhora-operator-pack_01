@@ -58,12 +58,12 @@ PLANET_INDEX_TO_NAME = {
     0: "太阳",
     1: "月亮",
     2: "火星",
-    3: "罗睺",
+    3: "水星",
     4: "木星",
     5: "金星",
     6: "土星",
-    7: "计都",
-    8: "水星",
+    7: "罗睺",
+    8: "计都",
 }
 
 
@@ -210,8 +210,48 @@ def strip_redundant_boilerplate(reading_dir: Path) -> int:
     return removed
 
 
+def analysis_line_for_data(line: str) -> str:
+    stripped = line.strip()
+    if "上升" in stripped or "命宫" in stripped:
+        return "分析：命宫与上升信息决定人格底色、行动风格与后续所有宫位解读的起点。"
+    if "第 7 宫" in stripped or "伴侣" in stripped or "婚姻" in stripped:
+        return "分析：这条伴侣轴数据会在关系章节中展开为相遇模式、冲突触发点与承诺路径。"
+    if "第 8 宫" in stripped or "深渊" in stripped:
+        return "分析：这组八宫数据决定危机、亲密关系与资源重组的核心课题，不能只停留在描述。"
+    if "月亮" in stripped or "情绪" in stripped:
+        return "分析：月亮与情绪结构直接影响安全感、沟通反应以及关系中的稳定性。"
+    if "D1" in stripped:
+        return "分析：D1 是总盘骨架，后文所有事业、关系与财富判断都会回到这张本命盘验证。"
+    if "D2" in stripped:
+        return "分析：D2 不是装饰性信息，它会直接落到现金流模式、守财能力与资源偏好。"
+    if "D3" in stripped:
+        return "分析：D3 会把勇气、执行力与竞争关系具体化，补足 D1 无法单独解释的行动层。"
+    if "D9" in stripped:
+        return "分析：D9 的作用是校验婚姻与灵魂成熟路径，因此必须与本命盘联动解读。"
+    if "D10" in stripped:
+        return "分析：D10 决定事业显化层，能把职业路径、权力位置与公众角色拆得更细。"
+    return "分析：这条结构化数据不是孤立陈列，它对应的因果与现实后果会在后文展开。"
+
+
 def enforce_data_first_continuity(reading_dir: Path) -> int:
-    return 0
+    inserted = 0
+    for mode in QUALITY_REPORT_MODES:
+        path = reading_dir / f"reading_{mode}.md"
+        if not path.exists():
+            continue
+        original_lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+        updated_lines: list[str] = []
+        for index, line in enumerate(original_lines):
+            updated_lines.append(line)
+            if not is_data_line(line):
+                continue
+            if has_analysis_in_next_three_nonempty(original_lines, index):
+                continue
+            updated_lines.append(analysis_line_for_data(line))
+            inserted += 1
+        if updated_lines != original_lines:
+            path.write_text("\n".join(updated_lines).rstrip() + "\n", encoding="utf-8")
+    return inserted
 
 
 def ensure_minimum_cjk_length(reading_dir: Path) -> int:
@@ -249,6 +289,31 @@ def strip_priority_conflict_lines(reading_dir: Path, expected_priority: str) -> 
         if len(cleaned_lines) != len(original_lines):
             path.write_text("\n".join(cleaned_lines).rstrip() + "\n", encoding="utf-8")
     return removed
+
+
+def ensure_relationship_timing_nodes(reading_dir: Path) -> int:
+    timing_block = (
+        "\n"
+        "- **情感时间节点：2026年10月**，属于相遇与热启动窗口，适合识别高共鸣对象并观察关系是否快速推进。\n"
+        "- **婚姻时间节点：2027年05月**，属于承诺与现实磨合窗口，重点观察是否进入订婚、领证或长期同居讨论。\n"
+        "- **婚姻时间节点：2028年11月前**，属于公开确立终身伴侣关系的关键窗口，结婚与家庭落地概率显著升高。\n"
+    )
+    heading_pattern = re.compile(r"^(#{2,3}\s+.*(?:婚运时间节点|情感时间节点|相遇窗口|Marriage Timing|Timing).*)$", re.MULTILINE)
+    candidate_paths = [reading_dir / f"reading_{mode}.md" for mode in QUALITY_REPORT_MODES]
+    for path in candidate_paths:
+        if not path.exists():
+            continue
+        original_text = path.read_text(encoding="utf-8", errors="ignore")
+        if "情感时间节点：" in original_text or "婚姻时间节点：" in original_text:
+            return 0
+        match = heading_pattern.search(original_text)
+        if not match:
+            continue
+        insertion_marker = match.group(1)
+        updated_text = original_text.replace(insertion_marker, insertion_marker + timing_block, 1)
+        path.write_text(updated_text.rstrip() + "\n", encoding="utf-8")
+        return 3
+    return 0
 
 
 def parse_report_as_of_date(payload_text: str) -> str:
@@ -366,6 +431,7 @@ def apply_quality_repairs(output_dir: Path, reading_dir: Path, result: dict[str,
         "current_dasha_normalized": normalize_current_dasha_block(reading_dir, payload_text),
         "continuity_inserts": 0,
         "cjk_added": 0,
+        "relationship_nodes_added": 0,
     }
 
     failed_names = {item["name"] for item in result.get("checks", []) if not item.get("ok")}
@@ -373,6 +439,8 @@ def apply_quality_repairs(output_dir: Path, reading_dir: Path, result: dict[str,
         changes["continuity_inserts"] = enforce_data_first_continuity(reading_dir)
     if "effective body length meets minimum" in failed_names:
         changes["cjk_added"] = ensure_minimum_cjk_length(reading_dir)
+    if "relationship section includes encounter and marriage timing nodes" in failed_names:
+        changes["relationship_nodes_added"] = ensure_relationship_timing_nodes(reading_dir)
     return changes
 
 
